@@ -37,19 +37,21 @@ The golden-coated keeper is ready on keyboard. Press A on a controller to take o
 
 Up to eight keepers share the TV, with one additional ghost on a private screen. Browser and hardware limits vary. If some gamepads are missing, use phones as controllers instead. Every phone can use the same QR or code. The ghost chooses Play as ghost. Everyone else chooses Keeper controller. The ghost must join before the host can start.
 
-A keeper phone displays its player number, two thumbsticks and a Focus toggle. Watch the TV to play. Leave the controller screen awake. Phones can also use a paired gamepad. The keyboard shares P1 with the first gamepad. Phone controllers fill available slots from P2 through P8, then take over P1 if no gamepad is in that slot. Press Leave to release a phone slot. The host can see the assigned controls in the lobby.
+A keeper phone displays its number, thumbsticks, Focus toggle and a live floor plan. The colored arrow marks your location and facing direction. Diamonds mark seals. Teal squares mark moving platforms. The phone receives no ghost coordinates. Leave the controller screen awake. Phones can also use a paired gamepad. The keyboard shares P1 with the first gamepad. Phone controllers fill available slots from P2 through P8, then take over P1 if no gamepad is in that slot. Press Leave to release a phone slot. The host can see the assigned controls in the lobby.
 
 ## Navigating the labyrinth
 
 Each round generates a connected 13 by 9 maze in a candlelit museum. Five pendant seals are distributed across the floor. Walls and plinths block movement and flashlight beams.
 
-The TV follows active keepers and pulls back as they separate. The ghost gets an independent camera. Press M, tap Map, or press the left bumper on the viewing device to switch between tracking and the full floor. The minimap shows seals, players and the visible area. The ghost stays hidden from the TV while unlit.
+The TV follows active keepers and pulls back as they separate. The ghost gets an independent camera. Press M, tap Map, or press the left bumper on the viewing device to switch between tracking and the full floor. The minimap shows seals, players and the visible area. The TV minimap never marks the ghost. On the floor, the ghost fades in at the edge of a beam and briefly appears when using Boo. Only direct light builds capture. A successful Boo makes nearby cats jump and shiver.
+
+Seven brass platforms travel along clear corridors. Step aboard to ride and walk off to dismount. Lightning and thunder arrive at irregular intervals without revealing the ghost. Enable reduced motion on your device to suppress the lightning effect. Muting Effects silences thunder.
 
 ## The seal hunt
 
 Five rings contain pendant seals. Stand inside the dotted ring to fill the progress arc. The first side to claim three wins. A completed seal stays locked until the next round.
 
-- Keepers need six seconds per neutral seal. Two or more together are faster. Follow the ripples and shine your flashlight at the ghost to interrupt its progress or capture it.
+- Keepers need six seconds per neutral seal. Two or more together are faster. Sweep the corridors and shine your flashlight at the ghost to interrupt its progress or capture it.
 - The ghost needs eight seconds per neutral seal. Stay out of the light and use Boo to stun nearby keepers. If three minutes pass without a keeper victory, the ghost wins.
 - Both sides in the circle stall each other unless the ghost is lit or the keepers are stunned. Progress remains when you leave. The opposing team can reverse partial progress.
 - Practice uses a computer ghost with a longer eleven-second claim time.
@@ -75,3 +77,14 @@ GitHub Pages serves the game. PeerJS Cloud handles room discovery, and WebRTC ca
 - Discovery uses a shared service with no availability guarantee. Google and Cloudflare STUN help browsers find direct routes. Some networks require a TURN relay. The game retains PeerJS's default relay settings, whose availability is not guaranteed. No dedicated relay, accounts or persistent game server are included.
 
 Only share the code with intended players. Anyone who knows it can take the vacant ghost seat.
+
+## Optional WebSocket relay
+
+GitHub Pages can keep serving the game while a [Cloudflare Worker with Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/) forwards messages between the TV and phones. This avoids direct WebRTC negotiation and TURN dependencies. It adds a server round trip and requires a Cloudflare account. The default blank relay address keeps PeerJS active.
+
+1. Use a Cloudflare Workers Free account. In `relay/wrangler.toml`, verify that `GAME_ORIGIN` matches the Pages origin, without a trailing slash or repository path. This repository uses `https://lzinga.github.io`.
+2. With Node.js installed, run `npx wrangler@4 login` and then `npx wrangler@4 deploy --config relay/wrangler.toml` from the repository root.
+3. Copy the deployed Worker origin and change its scheme to `wss`. Set `const relayOrigin='wss://midnight-museum.YOUR-SUBDOMAIN.workers.dev'` in index.html using your actual address without a trailing slash. Commit that change to main and reload all devices after Pages deploys. QR codes and room codes work the same way.
+4. To switch back to PeerJS, clear the address and redeploy. A room uses one transport throughout a session.
+
+The Worker uses SQLite-backed Durable Objects with WebSocket hibernation. It forwards messages without saving game state. The free plan has daily limits including 100,000 Durable Object requests, with 20 incoming WebSocket messages counting as one request for billing. Monitor usage. A public relay has no account authentication and can exhaust the quota. Share codes privately and keep any Cloudflare API tokens out of the repository.
