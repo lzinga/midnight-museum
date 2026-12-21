@@ -194,6 +194,12 @@ header button{font:bold 1em Georgia;text-transform:none;color:#ffe1a3}
 .seat .breed{font: bold .78em system-ui;color:#f4ce90;display:block;margin-bottom:.25em}
 #app .off{opacity:.72;filter:saturate(.55)}
 @media(orientation:portrait){#home h1{font-size:3.4em}#app aside #home #roster,#app aside #home #rules{font-size:.82em}#gallery{font-size:3.7vw}}
+#app aside:not([data-view=home]) .sound,.phone .sound{display:none}
+#app aside .sound{position:absolute;top:2%;left:2%;z-index:2}
+#app .sound{display:flex;gap:.55em;justify-content:center}
+#app .sound button.glass{display:inline-block;width:auto;margin:0;font:bold .88em Georgia;color:#ffe3ae;letter-spacing:.02em;border-radius:2em;text-transform:none;background:#06191ee8;border:1px solid #ce9c5580;padding:.7em 1em}
+#app .sound button[aria-pressed=false]{color:#c0c9ca;border-color:#596467}
+#modal .sound{margin-top:1em}
 </style><!--Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -335,13 +341,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p>Left stick moves, right aims, RT focuses. On keyboard use WASD, mouse and Space. Use M, LB or Map for the full maze. Ghost uses touch or A and B.</p>
 </section>
 <div id=status role=status></div>
+<div class=sound></div>
 <button id=cancel class=glass hidden>‹ &nbsp; Back</button>
 </aside>
 <article>
 <header><strong id=suns></strong><strong id=moons></strong><span id=role></span><strong id=clock></strong><span id=caught></span><button id=mapView>Map</button><button id=back>Lobby &nbsp; Esc</button></header>
 <canvas id=screen1 width=1920 height=1080></canvas>
 <div id=touch hidden><div id=stick><i></i></div><div id=dash>Dash</div><div id=boo>Boo!</div></div>
-<div id=modal hidden><section><b id=sub></b><h2 id=result></h2><button id=again>Play again</button></section></div>
+<div id=modal hidden><section><b id=sub></b><h2 id=result></h2><button id=again>Play again</button><div class=sound></div></section></div>
 <footer><span>WASD move · Mouse or arrows aim · Space focus</span><span>Sticks move / aim · RT focus · M / LB map · P pause</span></footer>
 </article></main>
 <section id=remotePad hidden>
@@ -6792,7 +6799,7 @@ function objectives(dt){
   if(guards&&!haunting)s.v+=dt*(guards>1?1.25:1)/6
   if(haunting&&!guards)s.v-=dt/(game.human?8:11)
   if(Math.abs(s.v)>=1){
-   s.v=s.owner=Math.sign(s.v);tone(s.owner>0?760:205,.6)
+   s.v=s.owner=Math.sign(s.v);tone(s.owner>0?760:205,.6);tone(s.owner>0?1140:137,.8,undefined,.12)
   }
  }
  const keep=scores(1),haunt=scores(-1)
@@ -6841,24 +6848,31 @@ function controllerInput(){
  u:axis(p,2)||sticks[1].x||key('ArrowRight')-key('ArrowLeft'),v:axis(p,3)||sticks[1].y||key('ArrowDown')-key('ArrowUp'),
  focus:btn(p,7)||!!keys.Space||$('focusPad').getAttribute('aria-pressed')==='true'}
 }
-function available(i){return !guests[i]&&pads[i]==null}
+const holds=Array(8).fill(null)
+const token=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('')
+const identity=c=>/^[a-f0-9]{32}$/.test(c?.metadata?.seat)?c.metadata.seat:null
+function available(i){return !guests[i]&&pads[i]==null&&!(holds[i]?.until>performance.now())}
 function addPad(id){let i=guests.findIndex((_,i)=>available(i));if(i>=0)pads[i]=id}
 function notifySlot(i){
  const guest=guests[i]
- if(guest?.conn.open&&guest.conn.dataChannel.bufferedAmount<8000)
- guest.conn.send({slot:i,phase:game.mode,stunned:game.keepers[i].stun>0,result:game.reason})
+ if(guest)transmit(guest.conn,{slot:i,phase:game.mode,stunned:game.keepers[i].stun>0,result:game.reason})
 }
 function acceptKeeper(conn){
- const i=[1,2,3,4,5,6,7,0].find(available)
+ const id=identity(conn)
+ const saved=id?guests.findIndex((g,i)=>identity(g?.conn)===id||holds[i]?.id===id&&holds[i].until>performance.now()):-1
+ const i=saved>=0?saved:[1,2,3,4,5,6,7,0].find(available)
  if(i===undefined){conn.send({full:true});setTimeout(()=>conn.close(),500);return}
+ const old=guests[i]?.conn
+ holds[i]=null
  guests[i]={conn,at:performance.now(),input:{x:0,y:0,u:0,v:0}}
+ old?.close()
  notifySlot(i)
 }
 function updateSeats(now){
  for(let i=0;i<8;i++){
  const g=guests[i]
  if(!g)continue
- if(now-g.at>12000){guests[i]=null;g.conn.close()}
+ if(now-g.at>10000)lost(g.conn)
  else if(now>=nextNotice)notifySlot(i)
  }
  if(now>=nextNotice)nextNotice=now+250
@@ -6875,20 +6889,40 @@ function padStatus(m){
 
 const prefix='midnightmuseum-maze01-',alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 function menu(name,msg=''){
- screenMode=name;document.querySelector('aside').dataset.view=name;document.activeElement?.blur()
+ screenMode=name;mix();document.querySelector('aside').dataset.view=name;document.activeElement?.blur()
  for(const id of ['home','room','entry','how','gallery'])$(id).hidden=id!==name
  $('cancel').hidden=name==='home'
  $('status').textContent=msg
  document.querySelector('aside').classList.toggle('compact',name!=='home')
 }
+let retryTimer,signalTimer,joinRole,seat,attempts=0,autoPaused=false,wake,latest='',nextSend=0
+const sessionKey='museum-seat'
+function remember(value){
+ try{if(value)sessionStorage.setItem(sessionKey,JSON.stringify(value));else sessionStorage.removeItem(sessionKey)}catch{}
+}
+function savedSeat(){
+ try{return JSON.parse(sessionStorage.getItem(sessionKey))}catch{return null}
+}
+async function keepAwake(){
+ if(!navigator.wakeLock||document.hidden||wake&&!wake.released||!peer)return
+ try{
+  const lock=await navigator.wakeLock.request('screen')
+  if(!peer||wake&&!wake.released)await lock.release()
+  else wake=lock
+ }catch{}
+}
 function clearConnection(){
- clearTimeout(timer)
+ clearTimeout(timer);clearTimeout(retryTimer);clearTimeout(signalTimer)
  const old=peer
- guests.fill(null);handheld=false;remoteSlot=-1;clearSticks();$('remotePad').hidden=true;$('app').hidden=false
- peer=null;channel=null;paired=false;remote={};phone=false
+ guests.fill(null);holds.fill(null);handheld=false;remoteSlot=-1;clearSticks();$('remotePad').hidden=true;$('app').hidden=false
+ peer=null;channel=null;paired=false;remote={};phone=false;autoPaused=false;latest='';nextSend=0
+ actions={};joy={x:0,y:0};keys={}
+ wake?.release().catch(()=>{});wake=null
  old?.destroy()
 }
 function leave(){
+ if(phone)send({bye:true})
+ remember(null)
  clearConnection();reset('lobby');menu('home')
  if(location.hash)history.replaceState(null,'',location.pathname+location.search)
 }
@@ -6897,17 +6931,35 @@ function fail(msg){
  leave()
  menu(joining?'entry':'home',msg)
 }
-function send(data){
- if(channel?.open&&channel.dataChannel?.bufferedAmount<32000)channel.send(data)
+function transmit(conn,data){
+ if(!conn?.open||conn.dataChannel?.readyState!=='open'||conn.dataChannel.bufferedAmount>6000)return false
+ try{conn.send(data);return true}catch{lost(conn);return false}
 }
-function lost(conn){
+function send(data){return transmit(channel,data)}
+function retry(reason){
+ if(!peer||screenMode!=='entry')return
+ clearConnection()
+ game.mode='lobby'
+ if(++attempts>6)return fail(reason+' Check the room code and try the same home Wi-Fi.')
+ menu('entry','Reconnecting to '+code+' · '+attempts+'/6')
+ retryTimer=setTimeout(()=>openRoom(false,attempts,joinRole),Math.min(5000,450*2**(attempts-1)))
+}
+function pauseForGhost(){
+ if(game.human&&game.mode==='play'){autoPaused=true;game.mode='pause'}
+}
+function lost(conn,bye=false){
  const index=guests.findIndex(g=>g?.conn===conn)
- if(index>=0){guests[index]=null;return}
+ if(index>=0){
+  const id=identity(conn)
+  if(id&&!bye)holds[index]={id,until:performance.now()+45000}
+  guests[index]=null;conn.close();return
+ }
  if(channel!==conn)return
+ if(screenMode==='entry')return retry('Connection lost.')
  channel=null;paired=false;remote={}
  conn.close()
- if(phone)return fail('Connection lost. Rejoin using the same code.')
- if(game.human&&game.mode==='play')game.mode='pause'
+ pauseForGhost()
+ if(bye)autoPaused=false
  $('start').disabled=true;$('start').textContent='Waiting for ghost…'
  $('hint').textContent='Scan to choose a role'
 }
@@ -6917,17 +6969,20 @@ function attach(conn,owner){
  conn.on('open',()=>{
   if(peer!==owner)return conn.close()
   if(screenMode==='room'&&conn.metadata?.role==='keeper')return acceptKeeper(conn)
-  if(channel){conn.send({busy:true});setTimeout(()=>conn.close(),500);return}
-  channel=conn;lastPacket=performance.now()
+  const old=channel
+  if(old&&(!identity(conn)||identity(conn)!==identity(old))){conn.send({busy:true});setTimeout(()=>conn.close(),500);return}
+  channel=conn;lastPacket=performance.now();nextSend=0
+  old?.close()
   if(screenMode==='room'){
-   paired=true
+   paired=true;remote={}
    $('start').disabled=false;$('start').textContent='Start hunt  ▸'
    $('hint').textContent='Ghost connected'
-   conn.send({state:game})
+   send({state:game})
   }
  })
  conn.on('data',m=>{
-  if(!m)return
+  if(!m||owner!==peer)return
+  if(m.bye&&screenMode==='room')return lost(conn,true)
   const guest=guests.find(g=>g?.conn===conn)
   if(guest){
    if([m.x,m.y,m.u,m.v].every(v=>Number.isFinite(v)&&Math.abs(v)<=1)){
@@ -6939,32 +6994,50 @@ function attach(conn,owner){
   lastPacket=performance.now()
   if(screenMode==='entry'){
    if(m.full)return fail('All eight keeper slots are occupied.')
+   if(!phone&&(m.slot!=null||m.state)){
+    attempts=0;remember({code,role:joinRole,seat})
+    history.replaceState(null,'','#join='+code)
+   }
    if(m.slot!=null)return padStatus(m)
    if(m.busy)return fail('This room already has a ghost.')
    if(!m.state||!Array.isArray(m.state.seals)||!Array.isArray(m.state.keepers)||!m.state.ghost)return
    clearTimeout(timer);phone=paired=true;game=m.state
   }else if([m.x,m.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=1)){
+   if(autoPaused&&game.mode==='pause'){game.mode='play';autoPaused=false}
    remote={x:m.x,y:m.y,d:!!m.d||remote.d,b:!!m.b||remote.b};lastInput=lastPacket
   }
  })
 }
 function openRoom(hosting,attempt=0,role='ghost'){
  clearConnection()
- menu(hosting?'pending':'entry',hosting?'Creating room…':'Connecting to room…')
+ menu(hosting?'pending':'entry',hosting?'Creating room…':attempt?'Reconnecting to '+code+' · '+attempt+'/6':'Connecting to room…')
  if(hosting)code=Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>alphabet[n%32]).join('')
- else{
+ else if(!attempt){
   code=$('code').value.trim().toUpperCase()
   if(!/^[A-Z0-9]{6}$/.test(code))return menu('entry','Enter six letters or numbers.')
+  const saved=savedSeat()
+  joinRole=role;attempts=0
+  seat=saved?.code===code&&saved.role===role?saved.seat:token()
  }
  const target=prefix+code
  let p
- try{p=peer=new Peer(hosting?target:undefined,{debug:0})}
+ const config={iceServers:[
+  {urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}
+ ]}
+ try{p=peer=new Peer(hosting?target:'museum-'+token(),{debug:0,config})}
  catch{return fail('WebRTC unavailable. Try a recent Chrome or Safari browser.')}
- timer=setTimeout(()=>fail('Connection timed out. Check the code and try the same Wi-Fi.'),21000)
+ keepAwake()
+ timer=setTimeout(()=>hosting?fail('Room creation timed out. Please retry.'):retry('Connection timed out.'),hosting?21000:10000)
  p.on('open',()=>{
   if(peer!==p)return
-  if(!hosting)return attach(p.connect(target,{metadata:{role},serialization:'json',reliable:true}),p)
-  clearTimeout(timer)
+  if(!hosting){
+   try{attach(p.connect(target,{metadata:{role,seat},serialization:'json',reliable:true}),p)}
+   catch{retry('Could not contact the TV.')}
+   return
+  }
+  clearTimeout(timer);clearTimeout(signalTimer)
+  if(screenMode==='room'){$('status').textContent='';return}
   const url=new URL(location.href);url.search='';url.hash='join='+code;invite=url.href
   const qr=qrcode(0,'M');qr.addData(invite);qr.make()
   $('digits').textContent=code;$('qr').src=qr.createDataURL(6)
@@ -6973,16 +7046,31 @@ function openRoom(hosting,attempt=0,role='ghost'){
   menu('room')
  })
  p.on('connection',conn=>{if(hosting&&peer===p)attach(conn,p);else conn.close()})
+ // Losing the directory socket does not invalidate open WebRTC channels.
+ function restoreDirectory(){
+  if(p!==peer||!hosting||p.destroyed||p.open)return
+  if(screenMode==='room')$('status').textContent='Restoring room code…'
+  clearTimeout(signalTimer)
+  signalTimer=setTimeout(()=>{
+   if(p!==peer||p.destroyed||p.open)return
+   if(p.disconnected)p.reconnect()
+   else p.disconnect()
+  },p.disconnected?1500:10000)
+ }
  p.on('disconnected',()=>{
-  if(p!==peer||p.destroyed)return
-  setTimeout(()=>{if(peer===p&&p.disconnected&&!p.destroyed)p.reconnect()},1800)
+  if(peer!==p)return
+  if(hosting)restoreDirectory()
+  else if(!phone)retry('Cannot reach the room service.')
  })
  p.on('error',err=>{
   if(peer!==p)return
-  if(hosting&&err.type==='unavailable-id'&&attempt<4&&!paired)return openRoom(true,attempt+1)
-  if((handheld||paired)&&['network','socket-error','socket-closed'].includes(err.type))return
-  if(hosting&&['webrtc','peer-unavailable'].includes(err.type))return
-  fail(err.type==='peer-unavailable'?'Room not found. Check the code and keep the TV open.':'Could not reach multiplayer ('+err.type+'). Check your internet and retry.')
+  if(hosting&&screenMode==='room'){restoreDirectory();return}
+  if(hosting&&err.type==='unavailable-id'&&attempt<4)return openRoom(true,attempt+1)
+  if(!hosting){
+   if(!phone)retry(err.type==='peer-unavailable'?'Room not found.':'Could not reach the TV.')
+   return
+  }
+  fail('Could not reach multiplayer ('+err.type+'). Check your internet and retry.')
  })
 }
 $('host').onclick=()=>openRoom(true)
@@ -6996,21 +7084,112 @@ $('copy').onclick=async()=>{
 }
 window.addEventListener('pagehide',clearConnection)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-const autoCode=new URLSearchParams(location.hash.slice(1)).get('join')
-if(autoCode){$('code').value=autoCode;menu('entry')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()})
 function start(){
  if(phone||!(screenMode==='home'||(screenMode==='room'&&paired)))return;
- reset('play');game.human=paired;mouse=null;remote={};tone(550,.2)}
+ autoPaused=false;reset('play');game.human=paired;mouse=null;remote={};tone(550,.2)}
 function pause(){if(phone)return;if(game.mode==='play')game.mode='pause';else if(game.mode==='pause'&&(!game.human||paired))game.mode='play'}
 $('start').onclick=start;$('again').onclick=()=>game.mode==='pause'?pause():start()
 $('back').onclick=()=>phone?leave():reset('lobby')
-let ac
-function tone(hz,sec){
- if(!ac)return
- let o=ac.createOscillator(),v=ac.createGain();o.connect(v);v.connect(ac.destination);o.frequency.value=hz;v.gain.value=.08;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+sec);o.start();o.stop(ac.currentTime+sec)
+// A slow music-box waltz over bowed drones. Schedule against the audio
+// clock so the notes stay in time even when a frame takes longer to draw.
+let ac,musicBus,fxBus,beat=0,nextBeat=0
+const sound={music:true,effects:true}
+for(const kind of Object.keys(sound)){
+ try{sound[kind]=localStorage.getItem('museum-'+kind)!=='off'}catch{}
+ for(const group of document.querySelectorAll('.sound')){
+  const b=document.createElement('button')
+  b.className='glass';b.dataset.sound=kind
+  b.onclick=()=>{
+   unlock()
+   sound[kind]=!sound[kind]
+   try{localStorage.setItem('museum-'+kind,sound[kind]?'on':'off')}catch{}
+   showSound()
+   if(sound[kind])tone(660,.14)
+  }
+  group.append(b)
+ }
 }
-function unlock(){if(window.AudioContext){ac??=new AudioContext();ac.resume()}}
+function showSound(){
+ for(const b of document.querySelectorAll('[data-sound]')){
+  const k=b.dataset.sound
+  b.textContent=(k==='music'?'♫ Music':'Effects')+(sound[k]?' on':' off')
+  b.setAttribute('aria-pressed',sound[k])
+ }
+ mix()
+}
+function mix(){
+ if(!ac)return
+ const audible=!document.hidden
+ const level=sound.music&&audible&&!phone&&screenMode!=='entry'?(game.mode==='pause'?.22:.82):0
+ musicBus.gain.setTargetAtTime(level,ac.currentTime,.08)
+ fxBus.gain.setTargetAtTime(sound.effects&&audible?1:0,ac.currentTime,.012)
+}
+showSound()
+function unlock(){
+ if(!window.AudioContext)return
+ try{
+  if(!ac){
+   ac=new AudioContext()
+   musicBus=ac.createGain();fxBus=ac.createGain()
+   for(const bus of [musicBus,fxBus]){bus.gain.value=0;bus.connect(ac.destination)}
+   mix();score();setInterval(score,100)
+  }
+  if(ac.state!=='running')ac.resume().catch(()=>{})
+ }catch{}
+}
+function voice(bus,hz,at,len,vol,wave='sine',attack=.008,end=hz){
+ const o=ac.createOscillator(),v=ac.createGain()
+ o.type=wave;o.frequency.setValueAtTime(hz,at)
+ o.frequency.exponentialRampToValueAtTime(end,at+len)
+ v.gain.setValueAtTime(.00001,at)
+ v.gain.linearRampToValueAtTime(vol,at+attack)
+ v.gain.exponentialRampToValueAtTime(.00001,at+len)
+ o.connect(v);v.connect(bus);o.start(at);o.stop(at+len+.02)
+}
+function tone(hz,sec,end=hz,delay=0){
+ if(!ac||!sound.effects)return
+ voice(fxBus,hz,ac.currentTime+delay,sec,.085,'sine',.005,end)
+}
+const bass=[38,34,31,33,38,41,34,33]
+const bells=[
+ [74,0,81,77,0,76],[74,0,70,0,69,0],[67,74,0,77,0,76],[73,0,69,0,0,0],
+ [74,0,81,86,0,84],[81,0,77,76,0,72],[70,0,77,74,0,70],[69,0,73,76,0,0]
+]
+const pitch=n=>440*2**((n-69)/12)
+function score(){
+ if(!sound.music||document.hidden||phone||screenMode==='entry'||ac.state!=='running')return
+ if(nextBeat<ac.currentTime)nextBeat=ac.currentTime+.035
+ while(nextBeat<ac.currentTime+.35){
+  const bar=Math.floor(beat/6)%8,i=beat%6,t=nextBeat,root=pitch(bass[bar])
+  const hunt=game.mode==='play',step=hunt?(game.time<30?.265:.34):.43
+  if(!i){
+   for(const ratio of [1,1.007,1.5])voice(musicBus,root*ratio,t,step*12,.049,'triangle',.68)
+   voice(musicBus,root*3,t,step*9,.022,'sine',.93,root*3.015)
+  }
+  const n=bells[bar][i]
+  if(n){
+   const hz=pitch(n+(beat>=48&&i===0?12:0))
+   voice(musicBus,hz,t,1.75,.043)
+   voice(musicBus,hz*2.013,t,.54,.009)
+   voice(musicBus,hz*.999,t+.29,1.4,.013)
+  }
+  if(hunt&&i%3===0)voice(musicBus,100,t,.29,.077,'sine',.012,41)
+  nextBeat+=step;beat=(beat+1)%96
+ }
+}
+document.addEventListener('visibilitychange',mix)
+addEventListener('keydown',unlock,true)
+addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b||b.dataset.sound)return
+ unlock()
+ const back=['cancel','back','exitPad','prevCat'].includes(b.id)
+ tone(back?520:680,.1,back?290:930)
+ tone(back?330:1020,.17,back?260:980,.045)
+},true)
 onkeydown=e=>{
+ if(e.target.dataset?.sound&&['Enter','Space'].includes(e.code))return
  if(e.code==='KeyM'&&!e.repeat&&e.target.tagName!=='INPUT')overview=!overview
  if(e.target.tagName==='INPUT'){if(e.key==='Escape')leave();return}
  if(!phone&&game.mode==='lobby'){
@@ -7039,7 +7218,7 @@ for(let [name,action] of [['dash','d'],['boo','b'],['stick','move']]){
  const r=el.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,k=Math.max(r.width*.28,Math.hypot(x,y))
  joy={x:x/k,y:y/k};el.firstChild.style.transform='translate('+joy.x*58+'%,'+joy.y*58+'%)'
  }
- el.onpointerdown=e=>{usingPad=false;el.setPointerCapture(e.pointerId);if(action==='move')drag(e);else {actions[action]=true;send(ghostInput())}}
+ el.onpointerdown=e=>{usingPad=false;el.setPointerCapture(e.pointerId);if(action==='move')drag(e);else {tone(action==='d'?480:290,.16,150);actions[action]=true;send(ghostInput())}}
  el.onpointermove=e=>{if(action==='move'&&el.hasPointerCapture(e.pointerId))drag(e)}
  el.onlostpointercapture=()=>{if(action==='move'){joy={x:0,y:0};el.firstChild.style.transform=''}else actions[action]=false}
 }
@@ -7070,7 +7249,7 @@ function navigate(n){
  if(!$('full').hidden)buttons.push($('full'))
  const i=buttons.indexOf(document.activeElement)
  if(n===0)(buttons[i]||buttons[0])?.click()
- else buttons[i<0?0:(i+n+buttons.length)%buttons.length]?.focus()
+ else {tone(490,.08,600);buttons[i<0?0:(i+n+buttons.length)%buttons.length]?.focus()}
 }
 function poll(){
  try{devices=Array.from(navigator.getGamepads?.()||[])}catch{devices=[]}
@@ -7135,11 +7314,11 @@ function tick(dt){
  if(game.human)remote={x:remote.x,y:remote.y}
  if(!game.human)input=bot(g,k)
  if(input.x||input.y)g.a=Math.atan2(input.y,input.x)
- if(input.d&&!g.d)g.d=4
+ if(input.d&&!g.d){g.d=4;tone(145,.24,770)}
  let dash=g.d>3.79
  move(g,dash?Math.cos(g.a):input.x||0,dash?Math.sin(g.a):input.y||0,dt*(dash?660:197))
  if(input.b&&!g.b){
- g.b=7;tone(120,.55)
+ g.b=7;tone(245,.7,61);tone(252,.8,65,.04)
  for(let p of k)if(dist(p,g)<135&&ray(g,Math.atan2(p.y-g.y,p.x-g.x),135)>=dist(p,g))p.stun=2
  }
  let count=0
@@ -7150,7 +7329,7 @@ function tick(dt){
  let x=axis(pad,0),y=axis(pad,1),u=axis(pad,2),v=axis(pad,3)
  if(guest&&performance.now()-guest.at<400)({x,y,u,v}=guest.input)
  if(!i&&!guest){x||=key('KeyD')-key('KeyA');y||=key('KeyS')-key('KeyW');u||=key('ArrowRight')-key('ArrowLeft');v||=key('ArrowDown')-key('ArrowUp')}
- p.focus=guest?!!guest.input.focus:btn(pad,7)||(!i&&keys.Space)
+ p.focus=guest?performance.now()-guest.at<400&&!!guest.input.focus:btn(pad,7)||(!i&&keys.Space)
  p.walk=move(p,x,y,dt*(p.focus?125:224))>.01
  if(u||v){p.a=Math.atan2(v,u);if(!i)mouse=null}
  else if(!i&&!guest&&mouse)p.a=Math.atan2(mouse.y/(cam.z*tilt)+cam.y-p.y,mouse.x/cam.z+cam.x-p.x)
@@ -7298,22 +7477,33 @@ function draw(t,dt){
 }
 
 $('mapView').onclick=()=>{overview=!overview}
-let last=0,net=0,prior=0
+// Use a separate clock so skipped animation frames do not stop heartbeats.
+setInterval(()=>{
+ const now=performance.now()
+ if(screenMode==='room'){
+  updateSeats(now)
+  if(channel&&now-lastPacket>3500)pauseForGhost()
+ }
+ if(channel&&now-lastPacket>10000)return lost(channel)
+ if(!channel)return
+ if(phone){
+  const input=handheld?controllerInput():ghostInput(),key=JSON.stringify(input)
+  if((key!==latest||now>=nextSend)&&send(input)){latest=key;nextSend=now+130}
+ }else if(paired&&(game.mode==='play'||now>=nextSend||latest!==game.mode)){
+  if(send({state:game})){latest=game.mode;nextSend=now+350}
+ }
+},40)
+let last=0,prior=0,mixedMode
 function loop(now){
  let dt=Math.min(.05,(now-last)/1000);last=now
  poll()
+ if(mixedMode!==game.mode){mixedMode=game.mode;mix()}
  if(!phone&&game.mode==='play'){
   let left=Math.min(.2,(now-(prior||now))/1000)
   while(left>0&&game.mode==='play'){let step=Math.min(left,.035);tick(step);left-=step}
  }
  prior=now
- if(channel&&now-lastPacket>12000)lost(channel)
- if(!phone&&screenMode==='room')updateSeats(now)
- if(handheld){if(now-net>32){net=now;send(controllerInput())}requestAnimationFrame(loop);return}
- if(paired&&now-net>33){
- net=now
- send(phone?ghostInput():{state:game})
- }
+ if(handheld){requestAnimationFrame(loop);return}
  let m=game.mode,L=m==='lobby',waiting=phone&&(!paired||L||!game.human)
  $('back').textContent=phone?'Leave':'Lobby · Esc'
  app.className=phone?'phone':L?'lobby':''
@@ -7328,6 +7518,12 @@ function loop(now){
  }
  for(let [id,v] of [['dash',game.ghost.d],['boo',game.ghost.b]])$(id).textContent=v?Math.ceil(v):id==='dash'?'Dash':'Boo!'
  if(!phone&&L){if(screenMode==='room')lineup();else if(screenMode==='gallery')gallery(now)}else draw(now,dt);requestAnimationFrame(loop)
+}
+const autoCode=new URLSearchParams(location.hash.slice(1)).get('join')
+if(autoCode){
+ $('code').value=autoCode;menu('entry')
+ const saved=savedSeat()
+ if(saved?.code===autoCode)openRoom(false,0,saved.role)
 }
 requestAnimationFrame(loop)
 </script></html>

@@ -61,8 +61,17 @@ One ghost faces one to eight keepers. Keep the host tab visible and both screens
 - Ghost uses touch or left stick and A/B. Dash escapes and Boo stuns nearby keepers. Survive three minutes. Keepers win with four cumulative seconds of exposure, faster with overlapping or focused beams.
 - For solo play select Practice. To close a room return to the lobby and choose Back.
 
+## Sound
+
+Tap or click a button or press a key to enable browser audio. Music and Effects can be switched independently from the home screen or the TV pause screen. Each browser remembers its settings. The TV plays the music during multiplayer. Phones play local button cues. Some browsers require a tap or key press even when using a gamepad.
+
 ## Connections
 
-PeerJS Cloud handles discovery and WebRTC carries the game. Multiplayer requires internet access. This is a shared external service with no guaranteed availability. Restrictive networks can block connections. Try the same home Wi-Fi and a current browser. If a phone drops, rejoin the paused room with the same code and press Resume on the host. Refreshing the host ends the room.
+GitHub Pages serves the game. PeerJS Cloud handles room discovery, and WebRTC carries game data. Internet access is required. The TV keeps the game in memory, so keep its tab visible and **do not refresh the host during play**.
 
-Only share the code with the intended player. Anyone who knows it can take the vacant ghost seat. No accounts, persistent room storage or dedicated game server are included.
+- If a phone drops, leave its tab open. It retries six times. Reloading that same phone tab also requests its previous role where session storage is available. Keeper seats are held for 45 seconds after a detected disconnect.
+- The hunt pauses after 3.5 seconds without ghost input or when its channel closes. It resumes automatically when input returns after an interruption. A manual pause still requires Resume. Choosing Leave intentionally releases the seat.
+- If joining repeatedly fails, check the code, use the same home Wi-Fi, and avoid isolated guest networks. The browser requests a screen wake lock where supported. Keep the phones awake and in the foreground.
+- Discovery uses a shared service with no availability guarantee. Google and Cloudflare STUN help browsers find direct routes. Some networks require a TURN relay. The game retains PeerJS's default relay settings, whose availability is not guaranteed. No dedicated relay, accounts or persistent game server are included.
+
+Only share the code with intended players. Anyone who knows it can take the vacant ghost seat.
