@@ -299,3 +299,41 @@ test('ghost hears actions and claimed seals once per transition',()=>{
  r.phoneEffects({state})
  assert.deepEqual(heard,['boo','dash','beam','restore'])
 })
+test('music follows the closest active keeper, eases away and responds to nearby attacks',()=>{
+ const r={dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)}
+ runInNewContext(functions('function threat(state)','function startTrack()'),r)
+ const s=snapshot()
+ s.ghost.x=0;s.ghost.y=0
+ s.keepers=[{x:0,y:0,active:false},{x:700,y:0,active:true}]
+ assert.equal(r.threat(s),0)
+ s.keepers[1].x=300
+ const mild=r.threat(s)
+ assert.ok(mild>0&&mild<.84)
+ s.ghost.d=4
+ assert.equal(r.threat(s),.84)
+ s.ghost.b=7
+ assert.equal(r.threat(s),1)
+ s.keepers[1].x=700
+ assert.equal(r.threat(s),0)
+ s.keepers[0].active=true
+ assert.equal(r.threat(s),1)
+ s.mode='pause'
+ assert.equal(r.threat(s),0)
+})
+test('tempo is bounded and music ducks under scare hits without changing phone playback',()=>{
+ const r={song:{playbackRate:1},filter:{frequency:{setTargetAtTime(){}}},musicBus:{gain:{setTargetAtTime:x=>r.gain=x}},
+  ac:{currentTime:5},pressure:0,duckUntil:0,game:snapshot(),sound:{music:true},document:{hidden:false},screenMode:'room',phone:false,threat:()=>1}
+ runInNewContext(functions('function score(){','// Separate clips'),r)
+ for(let i=0;i<40;i++)r.score()
+ assert.ok(r.song.playbackRate>1.19&&r.song.playbackRate<=1.2)
+ r.duckUntil=6;r.score()
+ assert.ok(r.gain<.15)
+ r.ac.currentTime=7;r.threat=()=>0;r.score()
+ assert.ok(r.gain>.3&&r.song.playbackRate>1.15)
+ for(let i=0;i<100;i++)r.score()
+ assert.ok(r.song.playbackRate>=.96&&r.song.playbackRate<.97)
+ r.phone=true;r.threat=()=>1
+ const prior=r.song.playbackRate
+ r.score()
+ assert.equal(r.song.playbackRate,prior)
+})

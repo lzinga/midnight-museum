@@ -1,11 +1,11 @@
 # Midnight Museum · The Lantern Watch 3D · 2–8 players including the ghost
 
-Already hosting an earlier version? Replace index.html and refresh every device after Pages finishes deploying. All players must use this version.
+Already hosting an earlier version? Replace index.html and the audio folder and refresh every device after Pages finishes deploying. All players must use this version.
 
-Upload index.html to the root of your GitHub repository. The game includes Three.js, PeerJS and QR generation in that single file. No npm, API keys or build step required.
+Upload index.html and the audio folder together to the root of your GitHub repository. The game includes Three.js, PeerJS and QR generation in that single file. No npm, API keys or build step required.
 
 1. Create a public repository, for example midnight-museum.
-2. Select Add file → Upload files. Upload index.html and commit to main.
+2. Select Add file → Upload files. Upload index.html and the audio folder, then commit to main.
 3. Under Settings → Pages, choose Deploy from a branch, main, / (root), then Save.
 4. Once deployment finishes, open the HTTPS address shown in Pages. For example, https://YOURNAME.github.io/midnight-museum/
 5. Choose Host on TV. Scan the QR on each phone, or open Join a room and enter the six-character code. Tap Join lobby. Once two people have joined, start the hunt from the TV or first phone.
@@ -71,7 +71,15 @@ One ghost faces one to seven keepers. Keep the host tab visible and both screens
 
 ## Sound
 
-Tap or click a button or press a key to enable browser audio. Music and Effects can be switched independently from the home screen or the TV pause screen. Each browser remembers its settings. The TV plays the music during multiplayer. A minor-key string ensemble and glass chimes share a reverberant hall. The heartbeat accelerates in the last 35 seconds. The TV plays a ghostly call when Boo fires. Only keepers caught in its radius with a clear line of sight hear the startled cat cry on their own devices. A missed Boo gives no sound cue to keeper phones. Ghost phones hear their own dash, Boo and beam contact. Both roles hear seal chimes. After a reload, tap the screen to resume audio if needed. Some browsers require a tap or key press even when using a gamepad.
+Tap or click a button or press a key to enable browser audio. Music and Effects can be switched independently from the home screen or the TV pause screen. Each browser remembers its settings. The TV plays the music during multiplayer. *Sparkly Spook Manor* and *Sparkly Spooky Mansion* alternate by hunt. The current track loops, slowing to 96% when the ghost is far away and rising to 120% as it approaches the nearest active keeper. A nearby dash or Boo briefly raises the intensity. The music softens under scare sounds. Browsers with pitch preservation keep the original key.
+
+The ghost phone and TV play a low orchestral accent for Boo. A successful scare adds one of two recorded orchestral stingers and a real meow on the TV and on each affected keeper’s phone. A missed Boo gives no sound cue to keeper phones. Tap the screen after a reload to resume audio if needed.
+
+### Audio credits
+
+- *Sparkly Spook Manor* and *Sparkly Spooky Mansion* were supplied by the project owner and converted to MP3 for browser playback.
+- [Meow.ogg](https://commons.wikimedia.org/wiki/File:Meow.ogg) by Dan Crosby features his cat Silas. The recording was normalized, faded at the tail and transcoded to MP3. This edited cat recording is available under the same [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
+- The stingers layer live horn, tuba, tenor trombone, violin, timpani, cymbal and gong recordings from [Versilian Studios Chamber Orchestra 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), released under [CC0](https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE). The samples were trimmed, retuned, mixed and given short echoes.
 
 ## Connections
 
