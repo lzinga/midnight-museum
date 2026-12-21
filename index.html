@@ -211,6 +211,12 @@ header button{font:bold 1em Georgia;text-transform:none;color:#ffe1a3}
  #sticks{row-gap:2em}
  #movePad,#aimPad{width:min(37vw,25dvh)}
 }
+#padNet,#link{color:#95e5ce;font:600 .72em system-ui;letter-spacing:.015em;white-space:nowrap}
+#padNet{position:absolute;right:2.5%;top:5%;font-size:min(1.6vw,3.3vh)}
+header:has(#link:not([hidden])) #role{display:none}
+@media(orientation:portrait){#padNet{top:2%;font-size:2.8vw}#link{font-size:.65em}}
+#remotePad #padStart,#ghostStart{font:bold clamp(15px,2.3vh,23px) Georgia;letter-spacing:.01em;text-transform:none;color:#211708;background:linear-gradient(#ffdfa1,#e8a44b);border-radius:2em;padding:.72em 1.45em;box-shadow:inset 0 0 0 2px #95642d}
+#remotePad #padStart:disabled{background:#1a2d30;color:#dbcca9}
 </style><!--Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -356,15 +362,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id=cancel class=glass hidden>‹ &nbsp; Back</button>
 </aside>
 <article>
-<header><strong id=suns></strong><strong id=moons></strong><span id=role></span><strong id=clock></strong><span id=caught></span><button id=mapView>Map</button><button id=back>Lobby &nbsp; Esc</button></header>
+<header><strong id=suns></strong><strong id=moons></strong><span id=link hidden></span><span id=role></span><strong id=clock></strong><span id=caught></span><button id=mapView>Map</button><button id=back>Lobby &nbsp; Esc</button></header>
 <canvas id=screen1 width=1920 height=1080></canvas>
 <div id=touch hidden><div id=stick><i></i></div><div id=dash>Dash</div><div id=boo>Boo!</div></div>
-<div id=modal hidden><section><b id=sub></b><h2 id=result></h2><button id=again>Play again</button><div class=sound></div></section></div>
+<div id=modal hidden><section><b id=sub></b><h2 id=result></h2><button id=ghostStart hidden>Start hunt ▸</button><button id=again>Play again</button><div class=sound></div></section></div>
 <footer><span>WASD move · Mouse or arrows aim · Space focus</span><span>Sticks move / aim · RT focus · M / LB map · P pause</span></footer>
 </article></main>
 <section id=remotePad hidden>
- <div><button id=exitPad>Leave</button><h2 id=padNumber></h2><span id=padStatus></span></div>
- <div id=sticks><div><div id=movePad><i></i></div>Move</div><div id=navigator><canvas id=chart width=624 height=432 aria-label="Your position and facing direction on the museum map"></canvas><button aria-pressed=false id=focusPad>Focus</button></div><div><div id=aimPad><i></i></div>Aim</div></div>
+ <div><button id=exitPad>Leave</button><span id=padNet hidden></span><h2 id=padNumber></h2><span id=padStatus></span></div>
+ <div id=sticks><div><div id=movePad><i></i></div>Move</div><div id=navigator><canvas id=chart width=624 height=432 aria-label="Your position and facing direction on the museum map"></canvas><button id=padStart hidden>Start hunt ▸</button><button aria-pressed=false id=focusPad>Focus</button></div><div><div id=aimPad><i></i></div>Aim</div></div>
 </section>
 <script>
 /* PeerJS 1.5.5 and QR generator (c) 2009 Kazuhiko Arase
@@ -6685,16 +6691,84 @@ function storm(dt){
  }
 }
 const gentle=matchMedia('(prefers-reduced-motion: reduce)')
+// A single return stroke followed by a dimmer afterglow. Keep the same
+// branching path for the entire strike, including on the ghost's screen.
+function flashLevel(f){
+ if(gentle.matches||!f)return 0
+ const t=Math.max(0,.82-f)
+ return Math.min(1,Math.exp(-t*8)+.28*Math.exp(-Math.abs(t-.18)*14))*f/.82
+}
+let lastBolt,bolt
+function forkedBolt(seed){
+ let state=seed>>>0
+ const rand=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
+ const x=VW*(.12+.76*rand()),end=x+(VW/2-x)*.34
+ const paths=[]
+ function branch(ax,ay,bx,by,width,depth){
+  const path=new Path2D()
+  path.moveTo(ax,ay)
+  function split(x1,y1,x2,y2,level){
+   if(!level){path.lineTo(x2,y2);return}
+   const dx=x2-x1,dy=y2-y1,offset=(rand()-.5)*.46
+   const mx=(x1+x2)/2+dy*offset,my=(y1+y2)/2-dx*offset
+   split(x1,y1,mx,my,level-1)
+   if(depth&&level>=3&&rand()<.4){
+    const h=(by-ay)*(.15+.27*rand())
+    branch(mx,my,mx+(rand()<.5?-1:1)*h*(.6+rand()),my+h,width*.48,depth-1)
+   }
+   split(mx,my,x2,y2,level-1)
+  }
+  split(ax,ay,bx,by,depth===2?6:4)
+  paths.push({path,width})
+ }
+ branch(x,-12,end,VH*(.49+rand()*.34),4,2)
+ return {x,paths}
+}
 function lightning(){
- if(!game.flash||gentle.matches)return
- const u=game.flash/.82,side=Math.floor(game.strike)%2?0:VW
- c.save();c.globalCompositeOperation='screen';c.globalAlpha=Math.sin(Math.PI*u)*u*.68
- glow(side,0,VW*1.2,'#b7d6ff')
- for(let i=0;i<4;i++){
-  const x=side+(side?-1:1)*i*185,slant=side?-480:480
-  poly([[x,0],[x+110,0],[x+slant+110,VH],[x+slant,VH]],'#c6e4ff38')
+ const light=flashLevel(game.flash)
+ if(!light)return
+ const seed=game.seed^Math.round(game.strike*100)
+ if(seed!==lastBolt){lastBolt=seed;bolt=forkedBolt(seed)}
+ c.save()
+ c.globalCompositeOperation='screen'
+ c.globalAlpha=light*.63
+ glow(bolt.x,0,VW,'#d2edff')
+ // Cold shafts from the high windows sweep across the warm floor.
+ const lean=bolt.x>VW/2?-480:480
+ for(let i=-2;i<=2;i++){
+  const x=bolt.x+i*178
+  poly([[x,0],[x+118,0],[x+lean+118,VH],[x+lean,VH]],'#aecaff55')
+ }
+ c.globalAlpha=Math.min(1,light*2.1)
+ c.lineJoin='round'
+ for(const [scale,color] of [[9,'#7162ff44'],[3.6,'#86caffaa'],[1,'#f7ffff']]){
+  c.strokeStyle=color
+  for(const b of bolt.paths){c.lineWidth=b.width*scale;c.stroke(b.path)}
  }
  c.restore()
+}
+function chartShadow(ctx,m){
+ if(m.phase!=='play')return
+ const flash=flashLevel(m.flash)
+ const night=ctx.createRadialGradient(m.x,m.y,120,m.x,m.y,1040)
+ night.addColorStop(0,'#03041116');night.addColorStop(.5,'#02041094');night.addColorStop(1,'#01030ac7')
+ ctx.save()
+ ctx.globalAlpha=1-.83*flash
+ ctx.fillStyle=night;ctx.fillRect(0,0,W,H)
+ ctx.globalAlpha=1
+ if(flash){ctx.fillStyle='rgba(170,206,255,'+flash*.26+')';ctx.fillRect(0,0,W,H)}
+ if(!m.stunned){
+  const focus=controllerInput().focus,half=focus?.24:.46,r=focus?395:270
+  const beam=ctx.createRadialGradient(m.x,m.y,15,m.x,m.y,r+12)
+  beam.addColorStop(0,'#fff2ae');beam.addColorStop(.72,'#ffc15dab');beam.addColorStop(1,'#ffc15d1a')
+  ctx.beginPath();ctx.moveTo(m.x,m.y)
+  for(let i=-20;i<=20;i++){
+   const a=m.a+i*half/20,d=ray(m,a,r)
+   ctx.lineTo(m.x+Math.cos(a)*d,m.y+Math.sin(a)*d)
+  }
+  ctx.fillStyle=beam;ctx.fill()
+ }
+ ctx.restore()
 }
 const paint=$('screen1').getContext('2d'),bg=document.createElement('canvas')
 bg.width=W;bg.height=H
@@ -6912,7 +6986,7 @@ function paintHUD(){
 reset('lobby')
 let phone=false,peer=null,channel=null,code='',screenMode='home',timer,invite='',lastPacket=0
 const guests=Array(8).fill(null)
-let handheld=false,remoteSlot=-1,nextNotice=0
+let handheld=false,remoteSlot=-1
 const sticks=[{x:0,y:0},{x:0,y:0}]
 function clearSticks(){
  for(let stick of sticks){stick.x=stick.y=0;stick.pointer=null}
@@ -6950,16 +7024,36 @@ function notifySlot(i){
  if(!guest)return
  // Only the keeper's own pose and public objectives travel to their phone.
  const {x,y,a,stun}=game.keepers[i]
- transmit(guest.conn,{slot:i,phase:game.mode,stunned:stun>0,result:game.reason,
+ publish(guest.conn,{slot:i,phase:game.mode,stunned:stun>0,result:game.reason,
   seed:game.seed,x:Math.round(x),y:Math.round(y),a:+a.toFixed(2),time:+game.time.toFixed(2),
-  owners:game.seals.map(s=>s.owner||0)})
+  flash:+game.flash.toFixed(2),owners:game.seals.map(s=>s.owner||0)},true)
 }
+// Join order is assigned only after the TV accepts a seat. A replacement
+// connection inherits the old seat's priority if it is still connected.
+let joinNumber=0
+function joinOrder(conn,old){
+ if(conn.metadata?.v===wireVersion)linkState(conn).order=old?.net?.order||++joinNumber
+}
+function firstPhone(){
+ const players=[channel,...guests.map(g=>g?.conn)].filter(c=>c?.open&&c.net?.order)
+ return players.sort((a,b)=>a.net.order-b.net.order)[0]
+}
+function phoneStart(m){
+ const visible=!!m.start,keeper=m.slot!=null
+ $('ghostStart').hidden=keeper||!visible
+ $('padStart').hidden=!keeper||!visible
+ $('padStart').disabled=m.start!==2
+ $('padStart').textContent=m.start===1?'Waiting for ghost…':'Start hunt ▸'
+ $('focusPad').hidden=keeper&&visible
+}
+for(const id of ['padStart','ghostStart'])$(id).onclick=()=>send({startHunt:true})
 function acceptKeeper(conn){
  const id=identity(conn)
  const saved=id?guests.findIndex((g,i)=>identity(g?.conn)===id||holds[i]?.id===id&&holds[i].until>performance.now()):-1
  const i=saved>=0?saved:[1,2,3,4,5,6,7,0].find(available)
  if(i===undefined){conn.send({full:true});setTimeout(()=>conn.close(),500);return}
  const old=guests[i]?.conn
+ joinOrder(conn,old)
  holds[i]=null
  guests[i]={conn,at:performance.now(),input:{x:0,y:0,u:0,v:0}}
  old?.close()
@@ -6969,10 +7063,14 @@ function updateSeats(now){
  for(let i=0;i<8;i++){
  const g=guests[i]
  if(!g)continue
- if(now-g.at>10000)lost(g.conn)
- else if(now>=nextNotice)notifySlot(i)
+ if(now-g.at>10000){lost(g.conn);continue}
+ const n=linkState(g.conn)
+ probe(g.conn,now)
+ if(now>=n.due||n.mode!==game.mode){
+  notifySlot(i)
+  n.due=now+(game.mode==='play'?[80,120,180][quality(g.conn,now)]:400)
  }
- if(now>=nextNotice)nextNotice=now+(game.mode==="play"?95:400)
+ }
 }
 let chartSeals=[]
 function drawChart(m){
@@ -6994,9 +7092,10 @@ function drawChart(m){
   ctx.fillStyle=m.owners[i]===1?lime:m.owners[i]?violet:'#fff1cd'
   ctx.fillRect(-50,-50,100,100);ctx.restore()
  })
+ chartShadow(ctx,m)
  ctx.translate(m.x,m.y);ctx.rotate(m.a)
  const col=colors[m.slot]
- ctx.fillStyle=col+'55';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,255,-.46,.46);ctx.fill()
+
  ctx.fillStyle=col;ctx.strokeStyle='#061017';ctx.lineWidth=20
  ctx.beginPath();ctx.arc(0,0,80,0,T);ctx.fill();ctx.stroke()
  ctx.lineWidth=12;ctx.strokeStyle='white';ctx.stroke()
@@ -7004,12 +7103,14 @@ function drawChart(m){
  ctx.restore()
 }
 function padStatus(m){
- drawChart(m)
  if(!Number.isInteger(m.slot)||m.slot<0||m.slot>7)return
+ if(padFrame?.seed!==m.seed||padFrame?.phase!==m.phase)resetView()
+ padFrame=m
+ if(m.phase!=='play'||seedSeen!==m.seed||!chartAt)drawChart(m)
  clearTimeout(timer);phone=handheld=true;remoteSlot=m.slot
  $('padNumber').textContent='Keeper '+(remoteSlot+1)
  $('padNumber').style.color=colors[remoteSlot]
- $('padStatus').textContent=m.phase==='play'?(m.stunned?'Stunned!':'You’re the arrow · Diamonds are seals'):m.phase==='end'?m.result:m.phase==='pause'?'Paused':'Ready · Waiting for host'
+ $('padStatus').textContent=m.phase==='play'?(m.stunned?'Stunned!':'You’re the arrow · Diamonds are seals'):m.phase==='end'?m.result:m.phase==='pause'?'Paused':m.start===2?'Ready · Start from this phone':m.start===1?'First player · Waiting for ghost':'Ready · Waiting for host'
  $('remotePad').hidden=false
  $('app').hidden=true
 }
@@ -7039,6 +7140,7 @@ async function keepAwake(){
  }catch{}
 }
 function clearConnection(){
+ joinNumber=0;phoneStart({});resetView();$('link').hidden=$('padNet').hidden=true
  clearTimeout(timer);clearTimeout(retryTimer);clearTimeout(signalTimer)
  const old=peer
  guests.fill(null);holds.fill(null);handheld=false;remoteSlot=-1;clearSticks();$('remotePad').hidden=true;$('app').hidden=false
@@ -7058,8 +7160,211 @@ function fail(msg){
  leave()
  menu(joining?'entry':'home',msg)
 }
+// The TV owns the simulation. Each ordered channel has its own baseline and clock.
+const wireVersion=2
+function linkState(conn){
+ return conn.net??={seq:0,base:null,fullAt:0,due:0,probeAt:0,rtt:null,jitter:0,slowUntil:0,route:''}
+}
+function quality(conn,now){
+ const n=linkState(conn)
+ const latency=(n.rtt||0)+n.jitter
+ return now<n.slowUntil||latency>220?2:latency>100?1:0
+}
+async function checkRoute(conn){
+ const n=linkState(conn)
+ if(relayOrigin){n.route='Relay';return}
+ try{
+  const stats=await conn.peerConnection.getStats()
+  let pair
+  stats.forEach(s=>{
+   if(s.type==='transport'&&s.selectedCandidatePairId)pair=stats.get(s.selectedCandidatePairId)
+   if(!pair&&s.type==='candidate-pair'&&s.nominated&&s.state==='succeeded')pair=s
+  })
+  if(pair){
+   const types=[pair.localCandidateId,pair.remoteCandidateId].map(k=>stats.get(k)?.candidateType)
+   if(types.every(Boolean))n.route=types.includes('relay')?'Relay':'Direct'
+  }
+ }catch{} // Some mobile browsers omit ICE statistics.
+}
+function probe(conn,now){
+ const n=linkState(conn)
+ if(now<n.probeAt)return
+ if(n.pending)n.slowUntil=now+2500
+ const id=Math.round(now)
+ if(transmit(conn,{probe:id})){
+  n.pending=id;n.probeAt=now+1500
+  if(!n.checked||now-n.checked>15000){n.checked=now;checkRoute(conn)}
+ }
+}
+function networkMessage(conn,m){
+ const n=linkState(conn)
+ if(Number.isSafeInteger(m.probe)){
+  transmit(conn,{echo:m.probe})
+  return true
+ }
+ if(m.echo!==undefined){
+  if(n.pending&&m.echo===n.pending){
+   const sample=Math.max(1,performance.now()-n.pending)
+   n.pending=0
+   if(n.rtt!=null)n.jitter=.7*n.jitter+.3*Math.abs(sample-n.rtt)
+   n.rtt=n.rtt==null?sample:.7*n.rtt+.3*sample
+  }
+  return true
+ }
+ if(m.sync===1&&screenMode==='room'){n.fullAt=0;return true}
+ return false
+}
+function connectionLabel(conn,at,now){
+ const n=linkState(conn)
+ if(now-at>1800)return 'Waiting for data'
+ if(n.rtt==null)return 'Measuring…'
+ const health=['Good','Fair','Slow'][quality(conn,now)]
+ return [n.route,health,Math.round(n.rtt)+' ms'].filter(Boolean).join(' · ')
+}
+function displayNetwork(now){
+ const devices=phone?[]:guests.flatMap((g,i)=>g?[[g.conn,g.at,'P'+(i+1)]]:[])
+ if(channel)devices.push([channel,lastPacket,phone?'':'Ghost'])
+ // During play show the worst link so the shared HUD stays compact.
+ const score=([c,at])=>Math.max(now-at>1800?1e5:0,quality(c,now)*1000+(c.net?.rtt||0))
+ const worst=devices.sort((a,b)=>score(b)-score(a))[0]
+ let label=''
+ if(worst){
+  const [conn,at,name]=worst
+  label=(name?name+' · ':'')+connectionLabel(conn,at,now)
+ }
+ const node=handheld?$('padNet'):$('link')
+ node.textContent=label;node.hidden=!label
+ if(screenMode==='room'&&game.mode==='lobby'){
+  if(channel)$('hint').textContent=connectionLabel(channel,lastPacket,now)
+  guests.forEach((g,i)=>{
+   const slot=$('cast').children[i]?.lastElementChild
+   if(!g||!slot)return
+   const ms=g.conn.net?.rtt
+   slot.textContent='P'+(i+1)+' · '+(now-g.at>1800?'Waiting':ms?Math.round(ms)+' ms':'Phone')
+  })
+ }
+}
+// Quantize for comparison only. Full frames retain the complete game structure.
+// The vector contains only fields that can change during a round.
+function packState(s){
+ const g=s.ghost,q=Math.round
+ const v=[q(s.time*100),q(s.charge*1000),+s.lit,q(s.flash*100),q(s.strike*100),
+  q(g.x*4),q(g.y*4),q(g.a*100),q(g.d*100),q(g.b*100)]
+ for(const seal of s.seals)v.push(q(seal.v*1000),seal.owner||0)
+ for(const p of s.keepers)v.push(q(p.x*4),q(p.y*4),q(p.a*100),q(p.stun*100),
+  (p.active?1:0)|(p.walk?2:0)|(p.focus?4:0))
+ return v
+}
+function unpackState(s,v){
+ let i=0
+ s.time=v[i++]/100;s.charge=v[i++]/1000;s.lit=!!v[i++];s.flash=v[i++]/100;s.strike=v[i++]/100
+ const g=s.ghost
+ g.x=v[i++]/4;g.y=v[i++]/4;g.a=v[i++]/100;g.d=v[i++]/100;g.b=v[i++]/100
+ for(const seal of s.seals){seal.v=v[i++]/1000;seal.owner=v[i++]}
+ for(const p of s.keepers){
+  p.x=v[i++]/4;p.y=v[i++]/4;p.a=v[i++]/100;p.stun=v[i++]/100
+  const bits=v[i++];p.active=!!(bits&1);p.walk=!!(bits&2);p.focus=!!(bits&4)
+ }
+}
+function packPad(p){return [p.x,p.y,Math.round(p.a*100),+p.stunned,Math.round(p.time*100),Math.round(p.flash*100),...p.owners]}
+function publish(conn,s,pad=false){
+ const n=linkState(conn),now=performance.now(),mode=pad?s.phase:s.mode
+ const full=pad?s:{state:s}
+ if(conn.metadata?.v!==wireVersion){n.mode=mode;return transmit(conn,full)}
+ const values=pad?packPad(s):packState(s)
+ const seq=n.seq+1
+ const key=!n.base||n.seed!==s.seed||n.mode!==mode||now>=n.fullAt
+ let msg
+ if(key)msg={...full,seq}
+ else{
+  const d=[]
+  for(let i=0;i<values.length;i++)if(values[i]!==n.base[i])d.push(i,values[i])
+  msg={seq,d}
+ }
+ if(mode==='lobby'&&firstPhone()===conn)msg.start=paired?2:1
+ // Never advance the baseline when congestion skips a send.
+ if(!transmit(conn,msg))return false
+ n.base=values;n.seq=seq;n.seed=s.seed;n.mode=mode
+ if(key)n.fullAt=now+2000
+ return true
+}
+function decodeFrame(conn,m){
+ const n=linkState(conn)
+ if(!Number.isSafeInteger(m.seq))return m
+ if(m.seq<=n.seq)return null
+ if(m.state||m.slot!=null){
+  if(m.state&&(!Array.isArray(m.state.keepers)||!Array.isArray(m.state.seals)||!m.state.ghost))return null
+  if(m.slot!=null&&!Array.isArray(m.owners))return null
+  n.pad=m.slot!=null;n.frame=n.pad?m:m.state
+  n.base=n.pad?packPad(m):packState(m.state);n.seq=m.seq;n.waiting=false
+  return m
+ }
+ if(!n.base||m.seq!==n.seq+1||!Array.isArray(m.d)||m.d.length%2){
+  if(!n.waiting)n.waiting=transmit(conn,{sync:1})
+  return null
+ }
+ const v=n.base
+ for(let i=0;i<m.d.length;i+=2){
+  const k=m.d[i]
+  if(!Number.isInteger(k)||k<0||k>=v.length||!Number.isFinite(m.d[i+1]))return null
+  v[k]=m.d[i+1]
+ }
+ n.seq=m.seq
+ if(n.pad)return {...n.frame,start:m.start,x:v[0],y:v[1],a:v[2]/100,stunned:!!v[3],time:v[4]/100,flash:v[5]/100,owners:v.slice(6)}
+ unpackState(n.frame,v)
+ return {state:n.frame,start:m.start}
+}
+
+// Smooth remote poses between snapshots. Predict the local player only, using
+// the same wall collision function as the TV. Never mutate received snapshots.
+let localPose=null,remotePoses=[],padFrame=null,chartAt=0
+function resetView(){
+ localPose=null;remotePoses=[];padFrame=null;chartAt=0
+}
+function blendPose(p,target,dt){
+ if(!p||dist(p,target)>100)return {...target}
+ const a=1-Math.exp(-dt*22)
+ const turn=target.a-p.a
+ return {...target,x:p.x+(target.x-p.x)*a,y:p.y+(target.y-p.y)*a,
+  a:p.a+Math.atan2(Math.sin(turn),Math.cos(turn))*a}
+}
+function prediction(target,input,dt,pad){
+ const now=performance.now(),age=Math.max(0,now-lastPacket)
+ if(!localPose||target.stunned||age>320||dist(localPose,target)>125){
+  localPose={...target};return localPose
+ }
+ const speed=pad?(input.focus?125:224):197
+ let {x,y}=input
+ if(!pad&&target.d>3.79){x=Math.cos(target.a);y=Math.sin(target.a)}
+ const rate=!pad&&target.d>3.79?660:speed
+ const aim=pad&&(input.u||input.v)?Math.atan2(input.v,input.u):x||y?Math.atan2(y,x):target.a
+ // Bound speculative movement. Correct drift from turns, platforms and late input.
+ const goal={...target,a:aim}
+ const lead=Math.min(.16,(age+(channel?.net?.rtt||0))/1000)
+ for(let left=lead;left>0;left-=.025)move(goal,x,y,rate*Math.min(left,.025))
+ move(localPose,x,y,rate*dt)
+ localPose=blendPose(localPose,goal,dt*.49)
+ return localPose
+}
+function phoneView(dt){
+ if(game.mode!=='play'||seedSeen!==game.seed)return game
+ const ghost=prediction(game.ghost,ghostInput(),dt,false)
+ remotePoses=game.keepers.map((p,i)=>blendPose(remotePoses[i],p,dt))
+ return {...game,ghost,keepers:remotePoses}
+}
+function chartLoop(now,dt){
+ if(!padFrame||padFrame.phase!=='play'||now<chartAt)return
+ const step=chartAt?Math.min(.065,(now-chartAt+32)/1000):dt
+ chartAt=now+32
+ const view=prediction(padFrame,controllerInput(),step,true)
+ drawChart(view)
+}
 function transmit(conn,data){
- if(!conn?.open||!['open',1].includes(conn.dataChannel?.readyState)||conn.dataChannel.bufferedAmount>6000)return false
+ if(!conn?.open||!['open',1].includes(conn.dataChannel?.readyState))return false
+ if(conn.dataChannel.bufferedAmount>(relayOrigin?12000:3200)){
+  linkState(conn).slowUntil=performance.now()+2500
+  return false
+ }
  try{conn.send(data);return true}catch{lost(conn);return false}
 }
 function send(data){return transmit(channel,data)}
@@ -7067,9 +7372,13 @@ function retry(reason){
  if(!peer||screenMode!=='entry')return
  clearConnection()
  game.mode='lobby'
- if(++attempts>6)return fail(reason+' Check the room code and try the same home Wi-Fi.')
+ if(navigator.onLine!==false&&++attempts>6)return fail(reason+' Check the room code and try the same home Wi-Fi.')
  menu('entry','Reconnecting to '+code+' · '+attempts+'/6')
- retryTimer=setTimeout(()=>openRoom(false,attempts,joinRole),Math.min(5000,450*2**(attempts-1)))
+ function resume(){
+  if(navigator.onLine===false){menu('entry','Offline · Waiting for network…');retryTimer=setTimeout(resume,800);return}
+  openRoom(false,Math.max(1,attempts),joinRole)
+ }
+ retryTimer=setTimeout(resume,Math.min(5000,450*2**(attempts-1)))
 }
 function pauseForGhost(){
  if(game.human&&game.mode==='play'){autoPaused=true;game.mode='pause'}
@@ -7098,17 +7407,22 @@ function attach(conn,owner){
   if(screenMode==='room'&&conn.metadata?.role==='keeper')return acceptKeeper(conn)
   const old=channel
   if(old&&(!identity(conn)||identity(conn)!==identity(old))){conn.send({busy:true});setTimeout(()=>conn.close(),500);return}
+  if(screenMode==='room')joinOrder(conn,old)
   channel=conn;lastPacket=performance.now();nextSend=0
   old?.close()
   if(screenMode==='room'){
    paired=true;remote={}
    $('start').disabled=false;$('start').textContent='Start hunt  ▸'
    $('hint').textContent='Ghost connected'
-   send({state:game})
+   publish(conn,game)
   }
  })
  conn.on('data',m=>{
-  if(!m||owner!==peer)return
+  if(!m||owner!==peer||networkMessage(conn,m))return
+  if(m.startHunt&&screenMode==='room'){
+   if(game.mode==='lobby'&&paired&&conn===firstPhone())start()
+   return
+  }
   if(m.bye&&screenMode==='room')return lost(conn,true)
   const guest=guests.find(g=>g?.conn===conn)
   if(guest){
@@ -7120,14 +7434,18 @@ function attach(conn,owner){
   if(channel!==conn)return
   lastPacket=performance.now()
   if(screenMode==='entry'){
+   m=decodeFrame(conn,m)
+   if(!m)return
    if(m.full)return fail('All eight keeper slots are occupied.')
    if(!phone&&(m.slot!=null||m.state)){
     attempts=0;remember({code,role:joinRole,seat})
     history.replaceState(null,'','#join='+code)
    }
+   phoneStart(m)
    if(m.slot!=null)return padStatus(m)
    if(m.busy)return fail('This room already has a ghost.')
    if(!m.state||!Array.isArray(m.state.seals)||!Array.isArray(m.state.keepers)||!m.state.ghost)return
+   if(game.seed!==m.state.seed||game.mode!==m.state.mode)resetView()
    clearTimeout(timer);phone=paired=true;game=m.state
   }else if([m.x,m.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=1)){
    if(autoPaused&&game.mode==='pause'){game.mode='play';autoPaused=false}
@@ -7217,22 +7535,25 @@ function openRoom(hosting,attempt=0,role='ghost'){
  }
  const target=prefix+code
  let p
- const config={iceServers:[
-  {urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+ // Trickle ICE starts with local candidates. Keep direct and relay routes eligible.
+ const config={iceTransportPolicy:'all',iceCandidatePoolSize:1,iceServers:[
+  {urls:'stun:stun.cloudflare.com:3478'},
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}
  ]}
- try{p=peer=relayOrigin?new RoomSocket(hosting,code,{role,seat}):new Peer(hosting?target:'museum-'+token(),{debug:0,config})}
+ try{p=peer=relayOrigin?new RoomSocket(hosting,code,{role,seat,v:wireVersion}):new Peer(hosting?target:'museum-'+token(),{debug:0,config})}
  catch{return fail(relayOrigin?'Check the relay address.':'WebRTC unavailable. Try a recent Chrome or Safari browser.')}
  keepAwake()
  timer=setTimeout(()=>hosting?fail('Room creation timed out. Please retry.'):retry('Connection timed out.'),hosting?21000:10000)
  p.on('open',()=>{
   if(peer!==p)return
   if(!hosting){
-   try{attach(p.connect(target,{metadata:{role,seat},serialization:'json',reliable:true}),p)}
+   try{attach(p.connect(target,{metadata:{role,seat,v:wireVersion},serialization:'json',reliable:true}),p)}
    catch{retry('Could not contact the TV.')}
    return
   }
-  clearTimeout(timer);clearTimeout(signalTimer)
+  clearTimeout(timer);clearTimeout(signalTimer);clearTimeout(retryTimer)
   if(screenMode==='room'){$('status').textContent='';return}
   const url=new URL(location.href);url.search='';url.hash='join='+code;invite=url.href
   const qr=qrcode(0,'M');qr.addData(invite);qr.make()
@@ -7249,19 +7570,25 @@ function openRoom(hosting,attempt=0,role='ghost'){
   clearTimeout(signalTimer)
   signalTimer=setTimeout(()=>{
    if(p!==peer||p.destroyed||p.open)return
-   if(p.disconnected)p.reconnect()
+   if(p.disconnected){p.reconnect();restoreDirectory()}
    else p.disconnect()
   },p.disconnected?1500:10000)
  }
  p.on('disconnected',()=>{
   if(peer!==p)return
-  if(hosting)restoreDirectory()
+  if(hosting){if(screenMode==='room')restoreDirectory()}
   else if(!phone)retry('Cannot reach the room service.')
  })
  p.on('error',err=>{
   if(peer!==p)return
   if(hosting&&screenMode==='room'){restoreDirectory();return}
   if(hosting&&err.type==='unavailable-id'&&attempt<4)return openRoom(true,attempt+1)
+  if(hosting&&screenMode==='pending'&&attempt<3&&['network','socket-error','socket-closed'].includes(err.type)){
+   clearTimeout(timer);clearTimeout(retryTimer)
+   menu('pending','Retrying room service…')
+   retryTimer=setTimeout(()=>{if(peer===p)openRoom(true,attempt+1)},800*2**attempt)
+   return
+  }
   if(!hosting){
    if(!phone)retry(err.type==='peer-unavailable'?'Room not found.':'Could not reach the TV.')
    return
@@ -7280,7 +7607,18 @@ $('copy').onclick=async()=>{
 }
 window.addEventListener('pagehide',clearConnection)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()})
+function refreshLink(){
+ if(document.hidden)return
+ keepAwake()
+ if(phone&&channel){
+  if(channel.dataChannel?.readyState==='closed')return lost(channel)
+  resetView();latest='';nextSend=0
+  transmit(channel,{sync:1})
+ }
+ if(screenMode==='room'&&peer?.disconnected&&!peer.destroyed)peer.reconnect()
+}
+document.addEventListener('visibilitychange',refreshLink)
+addEventListener('online',refreshLink)
 function start(){
  if(phone||!(screenMode==='home'||(screenMode==='room'&&paired)))return;
  autoPaused=false;reset('play');game.human=paired;mouse=null;remote={};tone(550,.2)}
@@ -7607,8 +7945,8 @@ function spirit(g,t){
  for(let j=0;j<9;j++)dot(g.x+Math.sin(j*19+t/790)*60,h+60-(j*41+t/24)%120,2,'#e8ffefbe')
  portrait(c,8,g.x,h,134,125)
 }
-function camera(team,dt){
- const points=phone?[game.ghost]:team
+function camera(team,dt,ghost){
+ const points=phone?[ghost]:team
  if(!points.length)points.push(game.keepers[0])
  let xs=points.map(p=>p.x),ys=points.map(p=>p.y)
  const l=Math.min(...xs),r=Math.max(...xs),a=Math.min(...ys),b=Math.max(...ys)
@@ -7621,7 +7959,7 @@ function camera(team,dt){
  cam.x=Math.max(0,Math.min(W-w,cam.x+((r+l-w)/2-cam.x)*ease))
  cam.y=Math.max(0,Math.min(H-h,cam.y+((b+a-h)/2-cam.y)*ease))
 }
-function radar(team){
+function radar(team,game){
  if(cam.z<=VW/W+.015)return
  let f=phone?.099:.091,w=W*f,h=H*f,x=VW-w-25,y=23
  if(team.some(p=>(p.x-cam.x)*cam.z>x-85&&(p.y-cam.y)*cam.z*tilt<y+h+100))x=25
@@ -7634,13 +7972,14 @@ function radar(team){
  c.strokeStyle='#ffffff92';c.lineWidth=13;c.strokeRect(cam.x,cam.y,VW/cam.z,VH/(cam.z*tilt))
  c.restore()
 }
-function draw(t,dt){
+function draw(t,dt,gameView=game){
+ const game=gameView
  let {mode,keepers,ghost:g}=game
  const show=phone||mode==='end'?1:Math.max(game.mist||0,Math.min(1,Math.max(0,(g.b-6.38)*3)))
  if(!tried&&getEngine())paintFloor()
  if(seedSeen!==game.seed){generate(game.seed);paintFloor()}
  let team=keepers.filter(p=>p.active)
- camera(team,dt)
+ camera(team,dt,game.ghost)
  c.save();c.scale(cam.z,cam.z*tilt);c.translate(-cam.x,-cam.y)
  c.drawImage(bg,0,0);platforms()
  for(let [x,y] of lamps){
@@ -7680,26 +8019,38 @@ function draw(t,dt){
  if(show){c.globalAlpha=show;spirit(g,t);c.globalAlpha=1}
  }
  c.restore()
- lightning();radar(team);paintHUD()
+ lightning();radar(team,game);paintHUD()
 }
 
 $('mapView').onclick=()=>{overview=!overview}
-// Use a separate clock so skipped animation frames do not stop heartbeats.
+// Independent clocks for input, per-connection snapshots and low-rate probes.
+let nextDisplay=0
 setInterval(()=>{
+ if(!peer)return
  const now=performance.now()
  if(screenMode==='room'){
   updateSeats(now)
   if(channel&&now-lastPacket>3500)pauseForGhost()
  }
+ if(now>=nextDisplay){displayNetwork(now);nextDisplay=now+500}
  if(channel&&now-lastPacket>10000)return lost(channel)
  if(!channel)return
+ probe(channel,now)
+ const level=quality(channel,now),n=linkState(channel)
  if(phone){
-  const input=handheld?controllerInput():ghostInput(),key=JSON.stringify(input)
-  if((key!==latest||now>=nextSend)&&send(input)){latest=key;nextSend=now+130}
- }else if(paired&&(game.mode==='play'||now>=nextSend||latest!==game.mode)){
-  if(send({state:game})){latest=game.mode;nextSend=now+350}
+  const input=handheld?controllerInput():ghostInput()
+  for(const k of ['x','y','u','v'])if(k in input)input[k]=Math.round(input[k]*100)/100
+  const key=JSON.stringify(input)
+  const stop=!(input.x||input.y||input.u||input.v)
+  if((now>=nextSend||key!==latest&&(stop||now>=n.due))&&send(input)){
+   latest=key;nextSend=now+140;n.due=now+[20,40,60][level]
+  }
+ }else if(paired&&(now>=nextSend||latest!==game.mode)){
+  if(publish(channel,game)){
+   latest=game.mode;nextSend=now+(game.mode==='play'?[40,60,100][level]:350)
+  }
  }
-},40)
+},20)
 let last=0,prior=0,mixedMode
 function loop(now){
  let dt=Math.min(.05,(now-last)/1000);last=now
@@ -7710,7 +8061,7 @@ function loop(now){
   while(left>0&&game.mode==='play'){let step=Math.min(left,.035);tick(step);left-=step}
  }
  prior=now
- if(handheld){requestAnimationFrame(loop);return}
+ if(handheld){chartLoop(now,dt);requestAnimationFrame(loop);return}
  let m=game.mode,L=m==='lobby',waiting=phone&&(!paired||L||!game.human)
  $('back').textContent=phone?'Leave':'Lobby · Esc'
  app.className=phone?'phone':L?'lobby':''
@@ -7720,11 +8071,11 @@ function loop(now){
  $('touch').hidden=!phone||waiting||usingPad||m!=='play'
  if(!$('modal').hidden){
  $('sub').textContent=waiting?'Stay on diamonds to haunt three seals · Avoid light':m==='pause'?'Intermission':game.reason
- $('result').textContent=waiting?(!paired?'Waiting for TV':'Ready · Start on TV'):m==='pause'?(game.human&&!paired?'Rejoin · '+code:'Paused'):game.won?'Keepers win!':'Ghost wins!'
+ $('result').textContent=waiting?(!paired?'Waiting for TV':!$('ghostStart').hidden?'Ready to hunt':'Ready · Start on TV'):m==='pause'?(game.human&&!paired?'Rejoin · '+code:'Paused'):game.won?'Keepers win!':'Ghost wins!'
  $('again').textContent=m==='pause'?'Resume':'Play again'
  }
  for(let [id,v] of [['dash',game.ghost.d],['boo',game.ghost.b]])$(id).textContent=v?Math.ceil(v):id==='dash'?'Dash':'Boo!'
- if(!phone&&L){if(screenMode==='room')lineup();else if(screenMode==='gallery')gallery(now)}else draw(now,dt);requestAnimationFrame(loop)
+ if(!phone&&L){if(screenMode==='room')lineup();else if(screenMode==='gallery')gallery(now)}else draw(now,dt,phone?phoneView(dt):game);requestAnimationFrame(loop)
 }
 const autoCode=new URLSearchParams(location.hash.slice(1)).get('join')
 if(autoCode){
