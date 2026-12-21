@@ -79,7 +79,13 @@ Rain loops quietly on the TV during a hosted lobby and hunt, and in solo practic
 
 The ghost turns toward its movement direction. A private chevron and minimap arrow show the current dash heading even when stopped. Keeper views and the TV still require a reveal to see the ghost during play.
 
+During the hunt, moving keepers occasionally creak a floorboard. The first keeper to enter an unvisited room can trigger reversed whispers. The ghost can disturb a wall display, with a randomized delay before a glass rattle. These sounds play in mono on the shared screen. No coordinates are sent for them. Each keeper hears their own cat breathing in the higher proximity bands, with a cooldown. Local controllers use the TV for this cue.
+
+The grandfather clock chimes at two minutes, one minute, thirty seconds and midnight. Its ticking marks the last twelve seconds. Lightning triggers switch clicks and a brief electric arc. A recorded vocal growl accompanies Boo on the TV and ghost phone, and reaches only the keeper phones caught by it. The Effects toggle also controls these sounds.
+
 ### Audio credits
+
+- [Additional recorded effects and CC0 sources](audio/foley/README.md)
 
 - Weather audio supplied by the project owner includes Dragon Studio’s Gentle Rain 07 (437321) and Dry Thunder (364468), Universfield’s Thunder Strike (124463) and Loud Thunder (192165), and Freesound Community’s Big Thunder Clap (99753) and Thunder Big (30291). These were trimmed, filtered and levelled for the game.
 - *Sparkly Spook Manor* and *Sparkly Spooky Mansion* were supplied by the project owner and converted to MP3 for browser playback.

@@ -367,3 +367,43 @@ test('thunder cycles through all five recordings without consecutive repeats',()
  r.phone=true;r.thunder()
  assert.equal(sounds.length,30)
 })
+
+function soundRoom(){
+ const events=[]
+ const env={Math:Object.assign(Object.create(Math),{random:()=>.5}),art:[{type:2,x:500,y:100}],
+  dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),chambers:[0,1,2].map(i=>({x:400*i,y:0,w:400,h:500})),
+  pads:[null],ac:{state:'running'},sound:{effects:true},document:{hidden:false},sample:id=>events.push(id)}
+ runInNewContext(functions('const roomClips=', 'function sample('),env)
+ const cat={active:true,x:100,y:180,walk:false,stun:0,fear:0}
+ const state={seed:8,human:true,time:180,keepers:[cat],ghost:{x:1000,y:200}}
+ return {env,events,cat,state,at(elapsed){state.time=180-elapsed;env.houseSounds(state)}}
+}
+test('movement and first room entry trigger sparse cues, with no directional data',()=>{
+ const {at,cat,events}=soundRoom()
+ at(0);at(3)
+ assert.deepEqual(events,[])
+ cat.walk=true;at(4);at(5)
+ cat.walk=false;cat.x=460;at(7);at(10)
+ cat.x=180;at(28);cat.x=460;at(30)
+ assert.deepEqual(events,['foley/wood1','foley/voices'])
+})
+test('display rattles are delayed, rate limited and discarded between hunts',()=>{
+ const {at,state,events}=soundRoom()
+ at(0);state.ghost.x=470;at(7);at(7.8)
+ assert.deepEqual(events,[])
+ state.ghost.x=900;at(9);state.ghost.x=480;at(10);at(15)
+ assert.deepEqual(events,['foley/frame','foley/glass'])
+ state.ghost.x=900;at(26);state.ghost.x=480;at(27)
+ state.seed++;at(0);at(4)
+ assert.equal(events.length,2)
+})
+test('only local cats trigger TV breathing and the clock counts down once a second',()=>{
+ const {at,env,cat,events}=soundRoom()
+ cat.fear=5;at(0);at(3)
+ assert.deepEqual(events,[])
+ env.pads[0]=0;at(4);at(5)
+ cat.fear=0;at(60);at(60.3);at(168);at(169);at(169.2);at(180)
+ assert.deepEqual(events,['foley/breath','foley/bell','foley/tock','foley/tick','foley/bell'])
+ env.sound.effects=false;env.catBreath(9,100,true)
+ assert.equal(events.length,5)
+})

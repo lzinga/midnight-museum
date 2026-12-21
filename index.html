@@ -7737,7 +7737,9 @@ function chartLoop(now,dt){
  remotePoses=frame.keepers.map((p,i)=>i===remoteSlot?{...p,x:view.x,y:view.y,a:view.a,
   active:true,focus:input.focus,walk:!p.stun&&!!(input.x||input.y)}:blendPose(remotePoses[i],p,step))
  frame.keepers=remotePoses
- pulse(frame.keepers[remoteSlot].fear,now)
+ const own=frame.keepers[remoteSlot]
+ if(now-lastPacket<650)catBreath(frame.seed,frame.time,own.fear>=3&&!own.stun)
+ pulse(own.fear,now)
  game=frame
  draw(now,step)
 }
@@ -8196,6 +8198,7 @@ function effect(name,step=0){
    air(2900,210,.52,.24);note(810,99,.3,.078,0,'triangle')
    break
   case 'storm':
+   foley('switch',.125,.045);foley('arc',.093,.109);foley('switch',.088,.385)
    thunder()
    break
   case 'restore':
@@ -8304,6 +8307,63 @@ function loadRecordings(){
   ac.decodeAudioData(raw.buffer,buffer=>{clips[id]=buffer},()=>console.warn('Could not decode '+id))
  }
 }
+// Ambience stays on the TV. The only proximity sound on a phone uses the
+// same coarse fear band already sent to that keeper. No left/right cues.
+const roomClips=['wood1','wood2','frame','glass','bell','tick','tock','voices','voices2','switch','arc']
+const playerClips=['cry','breath','breath2']
+function foley(id,gain,delay=0){
+ if(!ac||!sound.effects||document.hidden||ac.state!=='running')return
+ sample('foley/'+id,gain,delay)
+}
+let breathSeed,breathAt=0,breathVariant=0
+function catBreath(seed,remaining,afraid){
+ const elapsed=180-remaining
+ if(seed!==breathSeed){breathSeed=seed;breathAt=0}
+ if(!afraid||elapsed<breathAt)return
+ breathAt=elapsed+6+Math.random()*5
+ foley(breathVariant++%2?'breath2':'breath',.078)
+}
+let house
+function houseSounds(state){
+ const elapsed=180-state.time,second=Math.max(0,Math.ceil(state.time))
+ if(house?.seed!==state.seed)house={seed:state.seed,second:180,visited:new Set(),scan:0,
+  step:1.2,whisper:5,rattle:4,nearFrame:false,pending:null,wood:0,voice:0}
+ const h=house
+ if(second!==h.second){
+  h.second=second
+  if([120,60,30,0].includes(second))foley('bell',second===0?.16:.079)
+  else if(second<=12)foley(second%2?'tick':'tock',.079)
+ }
+ if(elapsed<h.scan)return
+ h.scan=elapsed+.12
+ const cats=state.keepers.filter(p=>p.active)
+ if(elapsed>=h.step&&cats.some(p=>p.walk&&!p.stun)){
+  foley(h.wood++%2?'wood2':'wood1',.046)
+  h.step=elapsed+3.5+Math.random()*5
+ }
+ // Only a TV-controlled cat needs its breathing here. Remote cats hear it privately.
+ catBreath(state.seed,state.time,state.keepers.some((p,i)=>p.active&&!p.stun&&p.fear>=3&&(!state.human||pads[i]!=null)))
+ // First crossing into a room, once per team. The ghost never triggers a whisper.
+ for(const room of chambers){
+  if(h.visited.has(room)||!cats.some(p=>p.x>=room.x&&p.x<room.x+room.w&&p.y>=room.y&&p.y<room.y+room.h))continue
+  h.visited.add(room)
+  if(elapsed<h.whisper)continue
+  h.whisper=elapsed+13+Math.random()*6
+  foley(h.voice++%2?'voices2':'voices',.057)
+ }
+ // A passing ghost can disturb a wall display. Wait a variable interval
+ // before playing the rattle, independent of movement speed or distance.
+ const g=state.ghost,near=art.some(o=>o.type<5&&dist(o,g)<245)
+ if(near&&!h.nearFrame&&elapsed>=h.rattle&&Math.random()<.68){
+  h.pending=elapsed+.75+Math.random()*1.65
+  h.rattle=elapsed+12+Math.random()*9
+ }
+ h.nearFrame=near
+ if(h.pending!=null&&elapsed>=h.pending){
+  h.pending=null
+  foley('frame',.051);foley('glass',.032,.074)
+ }
+}
 function sample(id,level,delay=0){
  if(!clips[id])return
  const player=ac.createBufferSource(),gain=ac.createGain()
@@ -8314,24 +8374,28 @@ function sample(id,level,delay=0){
 // Only the host and local practice need the weather recordings.
 const thunderNames=['clap','strike','rumble','crack','dry']
 let rainSource,rainGain,lastThunder='',thunderBag=[]
-const weatherPending=new Set()
-async function fetchWeather(id){
- if(clips[id]||weatherPending.has(id))return
- weatherPending.add(id)
+const pendingClips=new Set()
+async function fetchClip(id){
+ if(clips[id]||pendingClips.has(id))return
+ pendingClips.add(id)
  try{
   const res=await fetch('audio/'+id+'.mp3')
   if(!res.ok)throw Error(res.status)
   clips[id]=await ac.decodeAudioData(await res.arrayBuffer())
   if(id==='rain')mixRain()
- }catch(err){console.warn('Weather audio unavailable',id,err)}
- finally{weatherPending.delete(id)}
+ }catch(err){console.warn('Audio unavailable',id,err)}
+ finally{pendingClips.delete(id)}
 }
 function mixRain(){
  const active=!phone&&(screenMode==='room'||screenMode==='home'&&game.mode==='play')
  const audible=active&&sound.effects&&!document.hidden
+ if(sound.effects&&(active||screenMode==='entry'||phone)){
+  for(const id of playerClips)fetchClip('foley/'+id)
+ }
  if(audible){
-  fetchWeather('rain')
-  for(const id of thunderNames)fetchWeather(id)
+  for(const id of roomClips)fetchClip('foley/'+id)
+  fetchClip('rain')
+  for(const id of thunderNames)fetchClip(id)
   if(clips.rain&&!rainSource){
    rainSource=ac.createBufferSource();rainGain=ac.createGain()
    rainSource.buffer=clips.rain;rainSource.loop=true
@@ -8353,6 +8417,8 @@ function thunder(){
 function accent(hit){
  duckUntil=ac.currentTime+(hit?.92:.48)
  score()
+ // TV and ghost hear the cry on Boo. Only struck keepers hear it on their phones.
+ if(!hit||handheld)foley('cry',.185)
  if(hit){
   sample(nextSting++%2?'sting2':'sting',.49)
   sample('silas',.65,.115)
@@ -8570,6 +8636,7 @@ function tick(dt){
  game.charge=Math.min(4,game.charge+count*dt)
  game.mist=clearSight?game.mist+(reveal-game.mist)*(1-Math.exp(-dt*(reveal>game.mist?14:6))):0
  if(game.mist<.01)game.mist=0
+ houseSounds(game)
  objectives(dt)
 }
 function beam(p){
