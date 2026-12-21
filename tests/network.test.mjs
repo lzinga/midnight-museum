@@ -7,13 +7,13 @@ import assert from 'node:assert/strict'
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8')
 const functions=(from,to)=>page.slice(page.indexOf(from),page.indexOf(to,page.indexOf(from)))
 function room(){
- const ctx={performance:{now:()=>100},channel:null,guests:[],paired:false,screenMode:'room',
+ const ctx={performance:{now:()=>100},channel:null,pads:[],guests:[],paired:false,screenMode:'room',
   transmit(conn,data){
    if(conn.blocked)return false
    conn.queue.push(structuredClone(data))
    return true
   }}
- runInNewContext(functions('let joinNumber=','function phoneStart(')+
+ runInNewContext(functions('const hasKeepers=', 'const holds=')+functions('let joinNumber=','function phoneStart(')+
   functions('const wireVersion=','// Smooth remote poses'),ctx)
  return ctx
 }
@@ -74,4 +74,56 @@ test('each channel slows and recovers independently',()=>{
  assert.equal(r.quality(a,3001),0)
  r.linkState(b).rtt=150
  assert.equal(r.quality(b,3001),1)
+})
+test('hosting and a ghost alone never supply a keeper',()=>{
+ const r=room()
+ r.paired=true
+ assert.equal(r.ready(),false)
+ r.pads=[0]
+ assert.equal(r.ready(),true)
+ r.pads=[null];r.guests=[{conn:link()}]
+ assert.equal(r.ready(),true)
+})
+test('keeper deltas hide the ghost outside reveals and behind walls',()=>{
+ const r=room(),tx=link(),rx=link(),s=snapshot()
+ r.dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+ r.ray=(_,a,d)=>d
+ runInNewContext(functions('function lampPulse','function flashLevel')+functions('function visibleGhost','function notifySlot'),r)
+ s.keepers[0].active=true
+ const pad={slot:0,phase:'play',seed:7,stunned:false,x:210,y:200,a:0,time:180,flash:0,owners:[0,0,0,0,0]}
+ function update(){
+  r.publish(tx,{...pad,scene:r.keeperScene(s,0)},true)
+  const data=r.decodeFrame(rx,tx.queue.shift())
+  const copy=snapshot()
+  r.unpackState(copy,data.scene)
+  return copy.ghost.x
+ }
+ assert.equal(update(),0)
+ s.flash=.69
+ assert.ok(r.visibleGhost(s)>.3&&r.visibleGhost(s)<.5)
+ assert.equal(update(),300)
+ r.ray=()=>20
+ assert.equal(update(),0)
+ r.ray=(_,a,d)=>d
+ s.flash=0;s.mist=.6
+ assert.equal(update(),300)
+ s.mist=0
+ assert.equal(update(),0)
+})
+test('manor seeds have nine connected rooms and clear tracks',()=>{
+ const r={T:Math.PI*2}
+ runInNewContext(functions('const N=13,M=9','function ride(dt)')+
+  'this.layout=seed=>({seals:generate(seed),paths,rails,chambers,walls})',r)
+ for(let seed=0;seed<100;seed++){
+  const {paths,seals,rails,chambers,walls}=r.layout(seed)
+  assert.equal(seals.length,5)
+  assert.equal(chambers.length,9)
+  const seen=new Set([0])
+  for(const cell of seen)for(const edge of paths[cell])seen.add(edge.to)
+  assert.equal(seen.size,117)
+  assert.equal(rails.length,7)
+  for(const {a,b} of rails){
+   assert.ok(walls.every(([x,y,w,h])=>b.x+64<=x||a.x-64>=x+w||b.y+64<=y||a.y-64>=y+h))
+  }
+ }
 })

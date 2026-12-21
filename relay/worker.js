@@ -43,7 +43,7 @@ export class Room {
       const id = crypto.randomUUID()
       ws.serializeAttachment({id})
       ws.send('{"ready":true}')
-      host.send(JSON.stringify({id, join:{role:m.role, seat:m.seat, v:m.v===2?2:1}}))
+      host.send(JSON.stringify({id, join:{role:m.role, seat:m.seat, v:m.v===2?2:1, view3d:m.view3d===true}}))
     } else if (ws === host) {
       const target = clients.find(s => s !== ws && s.deserializeAttachment()?.id === m.id)
       if (!target) return

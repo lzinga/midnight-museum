@@ -8,7 +8,7 @@ Upload index.html to the root of your GitHub repository. The game includes Three
 2. Select Add file → Upload files. Upload index.html and commit to main.
 3. Under Settings → Pages, choose Deploy from a branch, main, / (root), then Save.
 4. Once deployment finishes, open the HTTPS address shown in Pages. For example, https://YOURNAME.github.io/midnight-museum/
-5. Choose Host on TV on the TV computer. On the phone, scan the QR code or visit the same site, choose Join a room and enter the six-character code. Choose Play as ghost or Keeper controller. Select Start hunt on the TV.
+5. Choose Host on TV on the TV computer. On the phone, scan the QR code or visit the same site, choose Join a room and enter the six-character code. Choose Play as ghost or Play as keeper. Select Start hunt on the TV.
 
 ## The cats
 
@@ -25,27 +25,27 @@ Open Meet the cats to see each model. Use Previous and Next or the left and righ
 | 7 | Maine Coon | Brown tabby | Oatmeal |
 | 8 | Ragdoll | Blue point | Rose |
 
-The high camera follows the keepers. WebGL 2 renders the models, walls, lighting fixtures and exhibits. A canvas layer draws the floor, flashlight beams, shadows, effects and HUD. Without WebGL 2 the game falls back to illustrated play and static portraits. The fallback does not support rotating the models.
+The TV shows the full manor. Each keeper phone has a personal follow camera. WebGL 2 renders the models, walls, lighting fixtures and furniture. A canvas layer draws the floor, flashlight beams, shadows, effects and HUD. Without WebGL 2 the game falls back to illustrated play and static portraits.
 
 ## TV lobby
 
 Select Fullscreen for couch play. Use a mouse, keyboard arrows and Enter, or the controller D-pad and A to select Host on TV. The ghost player scans the ticket or enters its code on the same site. Start hunt unlocks when the ghost connects. The first phone to join, whether keeper or ghost, can also start the hunt from the lobby. If that phone leaves, the next connected phone gets the button. The TV checks who may start and keeps its own controls.
 
-The golden-coated keeper is ready on keyboard. Press A on a controller to take over P1. Additional controllers join the other slots with A. Press B to drop a controller in the lobby. Press the controller Start button to begin once the ghost connects. Select Practice to play against the computer.
+Hosting is spectator-only. The TV keyboard can pause or change cameras but does not control a cat. The hunt requires one ghost and at least one keeper. Press A in the lobby on a connected gamepad to join, B to drop out and Start to begin. For solo keyboard play select Practice.
 
 ## Extra keepers
 
-Up to eight keepers share the TV, with one additional ghost on a private screen. Browser and hardware limits vary. If some gamepads are missing, use phones as controllers instead. Every phone can use the same QR or code. The ghost chooses Play as ghost. Everyone else chooses Keeper controller. The ghost must join before the host can start.
+Up to eight keepers share the TV, with one additional ghost on a private screen. Browser and hardware limits vary. If some gamepads are missing, use phones as controllers instead. Every phone can use the same QR or code. The ghost chooses Play as ghost. Everyone else chooses Play as keeper. The ghost must join before the host can start.
 
-A keeper phone displays its number, thumbsticks, Focus toggle and a live floor plan. The colored arrow marks your location and facing direction. Diamonds mark seals. Teal squares mark moving platforms. During play the flashlight cuts through shadow on the phone map. Walls block it. The phone receives no ghost coordinates. Leave the controller screen awake. Phones can also use a paired gamepad. The keyboard shares P1 with the first gamepad. Phone controllers fill available slots from P2 through P8, then take over P1 if no gamepad is in that slot. Press Leave to release a phone slot. The host can see the assigned controls in the lobby.
+During the hunt each keeper phone follows its own cat. The left stick moves, the right stick aims and Focus narrows the beam while increasing its reach. Tap Map to check your position and tap Close to return. Your colored arrow marks your position and the diamonds are seals. Keep the tab visible. Tap Leave to release the seat. Players can also use gamepads paired to their phones.
 
 ## Navigating the labyrinth
 
-Each round generates a connected 13 by 9 maze in a candlelit museum. Five pendant seals are distributed across the floor. Walls and plinths block movement and flashlight beams.
+Each round generates a connected nine-room manor on a 13 by 9 grid. Doorways, furniture, floor treatments and platform paths vary. Five pendant seals are distributed across the house. Walls and furniture block movement and flashlight beams.
 
-The TV follows active keepers and pulls back as they separate. The ghost gets an independent camera. Press M, tap Map, or press the left bumper on the viewing device to switch between tracking and the full floor. The minimap shows seals, players and the visible area. The TV minimap never marks the ghost. On the floor, the ghost fades in at the edge of a beam and briefly appears when using Boo. Only direct light builds capture. A successful Boo makes nearby cats jump and shiver.
+The TV starts with a full-house view. Select Follow to track the keepers, then House to return. M and the left bumper also switch views. The ghost has an independent camera. Only the ghost sees its own marker on the minimap. On the floor the ghost fades in at the edge of a beam and briefly appears when using Boo. A successful Boo makes nearby cats jump and shiver.
 
-Seven brass platforms travel along clear corridors. Step aboard to ride and walk off to dismount. Branching lightning and a brief flash illuminate the hall and keeper maps at irregular intervals, followed by thunder on the TV. These effects never reveal the ghost. Enable reduced motion on your device to suppress the lightning effect. Muting Effects silences thunder.
+Seven brass platforms move through the rooms. Step aboard to ride and walk off to dismount. Occasionally the lamps and window light brighten, briefly revealing a translucent ghost. Keeper phones receive its position only during reveals within sight and range. Only direct flashlight contact builds capture. Reduced motion suppresses the brightness pulses while retaining the gameplay cue.
 
 ## The seal hunt
 
@@ -59,13 +59,13 @@ Five rings contain pendant seals. Stand inside the dotted ring to fill the progr
 ## Play
 
 One ghost faces one to eight keepers. Keep the host tab visible and both screens awake. Use landscape on the phone.
-- Keepers move with WASD, aim with mouse or arrows and focus with Space. On gamepads press A to join, use both sticks and RT to focus. The first controller shares the golden-coated keeper with the keyboard. P pauses. Esc returns to the lobby.
+- In Practice use WASD, aim with the mouse or arrow keys and focus with Space. On gamepads press A to join, use both sticks and RT to focus. P pauses and Esc returns to the lobby.
 - Ghost uses touch or left stick and A/B. Dash escapes and Boo stuns nearby keepers. Survive three minutes. Keepers win with four cumulative seconds of exposure, faster with overlapping or focused beams.
 - For solo play select Practice. To close a room return to the lobby and choose Back.
 
 ## Sound
 
-Tap or click a button or press a key to enable browser audio. Music and Effects can be switched independently from the home screen or the TV pause screen. Each browser remembers its settings. The TV plays the music during multiplayer. Phones play local button cues. Some browsers require a tap or key press even when using a gamepad.
+Tap or click a button or press a key to enable browser audio. Music and Effects can be switched independently from the home screen or the TV pause screen. Each browser remembers its settings. The TV plays the music during multiplayer. A minor-key string ensemble and glass chimes share a reverberant hall. The heartbeat accelerates in the last 35 seconds. Phones play local button cues. Some browsers require a tap or key press even when using a gamepad.
 
 ## Connections
 
@@ -76,7 +76,7 @@ Phones show round-trip latency in milliseconds and link quality based on delay, 
 The TV sends changed values between full refreshes every two seconds. A phone requests a fresh snapshot after a gap. Each link adjusts its own update rate. Phones predict short movements locally and smooth position corrections. The TV decides collisions, scares and scores.
 
 - If a phone drops, leave its tab open. It retries six times and waits while the browser reports being offline. Reloading that same phone tab also requests its previous role where session storage is available. Keeper seats are held for 45 seconds after a detected disconnect.
-- The hunt pauses after 3.5 seconds without ghost input or when its channel closes. It resumes automatically when input returns after an interruption. A manual pause still requires Resume. Choosing Leave intentionally releases the seat.
+- The hunt pauses when the last keeper disconnects, after 3.5 seconds without ghost input, or when the ghost channel closes. It resumes automatically when input returns after an interruption. A manual pause still requires Resume. Choosing Leave intentionally releases the seat.
 - If joining repeatedly fails, check the code, use the same home Wi-Fi, and avoid isolated guest networks. The browser requests a screen wake lock where supported. Keep the phones awake and in the foreground.
 - Discovery uses a shared service with no availability guarantee. Google and Cloudflare STUN help browsers find direct routes. Some networks require a TURN relay. The game retains PeerJS's default relay settings, whose availability is not guaranteed. No dedicated relay, accounts or persistent game server are included.
 
@@ -95,4 +95,4 @@ The Worker uses SQLite-backed Durable Objects with WebSocket hibernation. It for
 
 ## Network checks
 
-Run `node --test tests/network.test.mjs` with Node.js 20 or newer. The tests exercise snapshot recovery, lobby priority, keeper updates and per-phone rate changes without contacting a server.
+Run `node --test tests/network.test.mjs` with Node.js 20 or newer. The tests exercise snapshot recovery, spectator hosting, keeper visibility, map connectivity and per-phone rate changes without contacting a server.
