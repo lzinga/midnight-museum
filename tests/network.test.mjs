@@ -122,8 +122,73 @@ test('manor seeds have nine connected rooms and clear tracks',()=>{
   for(const cell of seen)for(const edge of paths[cell])seen.add(edge.to)
   assert.equal(seen.size,117)
   assert.equal(rails.length,7)
-  for(const {a,b} of rails){
-   assert.ok(walls.every(([x,y,w,h])=>b.x+64<=x||a.x-64>=x+w||b.y+64<=y||a.y-64>=y+h))
+  for(const {route} of rails){
+   assert.equal(route.length,151)
+   const rooms=new Set(route.map(p=>chambers.findIndex(r=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h)))
+   assert.ok(rooms.size>1,'stationary platform on seed '+seed)
+   for(let j=1;j<route.length;j++){
+    const a=route[j-1],b=route[j]
+    assert.ok(walls.every(([x,y,w,h])=>Math.max(a.x,b.x)+51<=x||Math.min(a.x,b.x)-51>=x+w||
+     Math.max(a.y,b.y)+51<=y||Math.min(a.y,b.y)-51>=y+h),'blocked platform on seed '+seed)
+   }
+  }
+  for(let turn=0;turn<150;turn++){
+   const reserved=new Set()
+   for(const {route} of rails){
+    for(const stop of new Set([route[turn],route[turn+1]])){
+     assert.ok(!reserved.has(stop))
+     reserved.add(stop)
+    }
+   }
   }
  }
+})
+test('warning strength increases without sharing the hidden ghost position',()=>{
+ const r=room(),s=snapshot()
+ runInNewContext(functions('function lampPulse','function flashLevel')+functions('function fearLevel','window.calmMotion')+
+  functions('function visibleGhost','function notifySlot'),r)
+ r.dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+ r.ray=(_,a,d)=>d
+ s.flash=0
+ s.keepers[0].active=true
+ const viewer=snapshot()
+ s.keepers[1].fear=4
+ for(const [level,d] of [600,475,310,210,130,54].entries()){
+  s.ghost.x=s.keepers[0].x+d;s.ghost.y=s.keepers[0].y
+  s.keepers[0].fear=r.fearLevel(d)
+  r.unpackState(viewer,r.keeperScene(s,0))
+  assert.equal(viewer.keepers[0].fear,level)
+  assert.equal(viewer.keepers[1].fear,0)
+  assert.equal(viewer.ghost.x,0)
+ }
+})
+test('a rider stays on a crossing platform as it turns',()=>{
+ const r={T:Math.PI*2}
+ runInNewContext(functions('const N=13,M=9','function platforms()')+
+  functions('function move(p,x,y,s)','// Ray intersection')+`
+  generate(142)
+  const car=rails[0],rider={...car.route[0],active:true}
+  const game={time:180,keepers:[rider],ghost:{x:0,y:0}}
+  this.run=()=>{
+   for(let j=1;j<=5400;j++){
+    game.time=180-j/30
+    ride(1/30)
+    const pos=carriage(car,game.time)
+    if(Math.hypot(pos.x-rider.x,pos.y-rider.y)>.01)return false
+   }
+   return true
+  }`,r)
+ assert.ok(r.run())
+})
+test('closer warnings shorten intervals and increase vibration duration',()=>{
+ const r={keeperLive:true,document:{hidden:false},lastPacket:0,navigator:{vibrate:ms=>r.ms=ms}}
+ runInNewContext(functions('const pulses=','function buzzLabel')+'this.next=()=>pulseAt',r)
+ let duration=0,interval=Infinity
+ for(let i=1;i<=5;i++){
+  r.pulse(i,0)
+  assert.ok(r.ms>duration&&r.next()<interval)
+  duration=r.ms;interval=r.next()
+ }
+ r.pulse(5,800)
+ assert.equal(r.ms,0)
 })

@@ -39,13 +39,19 @@ Up to eight keepers share the TV, with one additional ghost on a private screen.
 
 During the hunt each keeper phone follows its own cat. The left stick moves, the right stick aims and Focus narrows the beam while increasing its reach. Tap Map to check your position and tap Close to return. Your colored arrow marks your position and the diamonds are seals. Keep the tab visible. Tap Leave to release the seat. Players can also use gamepads paired to their phones.
 
+### Ghost warnings
+
+When the ghost approaches, your cat shivers and a question mark turns into an exclamation point. The warning gives distance clues even through a wall, without indicating direction. Supported keeper phones vibrate in five steps, with longer and more frequent pulses at close range. Tap **Buzz off** to silence them. The choice is saved in this browser. A browser may require a tap first or suppress vibration. iPhones and other devices without the Vibration API still show the visual warnings. Reduced motion keeps the symbol and removes the shiver.
+
 ## Navigating the labyrinth
 
 Each round generates a connected nine-room manor on a 13 by 9 grid. Doorways, furniture, floor treatments and platform paths vary. Five pendant seals are distributed across the house. Walls and furniture block movement and flashlight beams.
 
 The TV starts with a full-house view. Select Follow to track the keepers, then House to return. M and the left bumper also switch views. The ghost has an independent camera. Only the ghost sees its own marker on the minimap. On the floor the ghost fades in at the edge of a beam and briefly appears when using Boo. A successful Boo makes nearby cats jump and shiver.
 
-Seven brass platforms move through the rooms. Step aboard to ride and walk off to dismount. Occasionally the lamps and window light brighten, briefly revealing a translucent ghost. Keeper phones receive its position only during reveals within sight and range. Only direct flashlight contact builds capture. Reduced motion suppresses the brightness pulses while retaining the gameplay cue.
+Fog of war clears around you and anywhere your flashlight reaches. Explored floor stays dimly visible until the round ends. The TV combines the keepers’ sight, while each phone remembers its own explored area. The ghost has an unobstructed view. The wide beam covers more floor and Focus reaches farther. A direct hit makes the ghost recoil and shield its eyes.
+
+Seven brass platforms take turns through doorways and travel between rooms. The chevrons point toward the next stop. Step aboard to ride and walk off to dismount. Occasionally the lamps and window light brighten, briefly revealing a translucent ghost. Keeper phones receive its position only during reveals within sight and range. Only direct flashlight contact builds capture. Reduced motion suppresses the brightness pulses while retaining the gameplay cue.
 
 ## The seal hunt
 
