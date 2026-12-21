@@ -75,8 +75,13 @@ Tap or click a button or press a key to enable browser audio. Music and Effects 
 
 The ghost phone and TV play a low orchestral accent for Boo. A successful scare adds one of two recorded orchestral stingers and a real meow on the TV and on each affected keeper’s phone. A missed Boo gives no sound cue to keeper phones. Tap the screen after a reload to resume audio if needed.
 
+Rain loops quietly on the TV during a hosted lobby and hunt, and in solo practice. Each light flash triggers one of five recorded thunder clips. Effects controls both rain and thunder independently of Music. On phones with browser vibration support, Buzz controls a short double pulse on each flash and the keeper proximity warnings. Vibration support depends on the browser, OS and device settings.
+
+The ghost turns toward its movement direction. A private chevron and minimap arrow show the current dash heading even when stopped. Keeper views and the TV still require a reveal to see the ghost during play.
+
 ### Audio credits
 
+- Weather audio supplied by the project owner includes Dragon Studio’s Gentle Rain 07 (437321) and Dry Thunder (364468), Universfield’s Thunder Strike (124463) and Loud Thunder (192165), and Freesound Community’s Big Thunder Clap (99753) and Thunder Big (30291). These were trimmed, filtered and levelled for the game.
 - *Sparkly Spook Manor* and *Sparkly Spooky Mansion* were supplied by the project owner and converted to MP3 for browser playback.
 - [Meow.ogg](https://commons.wikimedia.org/wiki/File:Meow.ogg) by Dan Crosby features his cat Silas. The recording was normalized, faded at the tail and transcoded to MP3. This edited cat recording is available under the same [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 - The stingers layer live horn, tuba, tenor trombone, violin, timpani, cymbal and gong recordings from [Versilian Studios Chamber Orchestra 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), released under [CC0](https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE). The samples were trimmed, retuned, mixed and given short echoes.

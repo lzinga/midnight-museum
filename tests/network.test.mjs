@@ -337,3 +337,33 @@ test('tempo is bounded and music ducks under scare hits without changing phone p
  r.score()
  assert.equal(r.song.playbackRate,prior)
 })
+test('a single lightning double buzz reaches both roles without proximity interruptions',()=>{
+ for(const keeperLive of [true,false]){
+  const patterns=[]
+  const r={keeperLive,lastPacket:100,performance:{now:()=>100},document:{hidden:false},
+   navigator:{vibrate:ms=>patterns.push(structuredClone(ms))},effect(){}}
+  runInNewContext(functions('const pulses=','function buzzLabel')+functions('let audioFrame','function tone(')+
+   'this.disable=()=>{buzzOn=false;stopPulse()}',r)
+  const state=snapshot()
+  function frame(flash){
+   state.flash=flash
+   r.phoneEffects(keeperLive?{seed:state.seed,phase:'play',owners:[0,0,0,0,0],flash}:{state})
+  }
+  frame(0);frame(.75);frame(.65)
+  if(keeperLive){r.pulse(0,135);r.pulse(5,200)}
+  assert.deepEqual(patterns,[[68,54,36]])
+  if(keeperLive){r.pulse(5,450);assert.equal(patterns.at(-1),72)}
+  r.disable();frame(0);frame(.82)
+  assert.equal(patterns.filter(Array.isArray).length,1)
+ }
+})
+test('thunder cycles through all five recordings without consecutive repeats',()=>{
+ const sounds=[],r={phone:false,clips:{},sample:id=>sounds.push(id)}
+ runInNewContext(functions('const thunderNames=', 'function accent(')+
+  'for(const name of thunderNames)clips[name]=true',r)
+ for(let i=0;i<30;i++)r.thunder()
+ for(let i=0;i<30;i+=5)assert.equal(new Set(sounds.slice(i,i+5)).size,5)
+ assert.ok(sounds.every((id,i)=>!i||id!==sounds[i-1]))
+ r.phone=true;r.thunder()
+ assert.equal(sounds.length,30)
+})
