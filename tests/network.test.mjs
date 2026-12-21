@@ -192,3 +192,70 @@ test('closer warnings shorten intervals and increase vibration duration',()=>{
  r.pulse(5,800)
  assert.equal(r.ms,0)
 })
+test('eight lobby places include the ghost, rotate on rematch and preserve phone priority',()=>{
+ const r=room()
+ Object.assign(r,{$:()=>({}),notifySlot(){},pads:Array(8).fill(null),guests:Array(8).fill(null),
+  setTimeout(){},lastLineup:'',lastPacket:0,latest:'',nextSend:0,remote:{},autoPaused:false})
+ runInNewContext(functions('const holds=', '// A storm can reveal')+
+  functions('function asPlayer(', 'function updateSeats('),r)
+ const players=Array.from({length:9},(_,i)=>{
+  const c=link()
+  c.metadata.seat=String(i+1).repeat(32)
+  c.send=m=>c.reject=m.full
+  return c
+ })
+ r.acceptKeeper(players[0])
+ assert.equal(r.ready(),false)
+ for(const c of players.slice(1,8))r.acceptKeeper(c)
+ assert.equal(r.ready(),true)
+ assert.ok(r.drawGhost())
+ const first=r.channel
+ assert.equal(r.playerCount(),8)
+ assert.equal(r.guests.filter(Boolean).length,7)
+ r.acceptKeeper(players[8])
+ assert.ok(players[8].reject)
+ r.addPad(3)
+ assert.equal(r.pads.filter(x=>x!=null).length,0)
+ assert.ok(r.drawGhost())
+ assert.notEqual(r.channel,first)
+ r.returnGhost()
+ assert.equal(r.firstPhone(),players[0])
+ assert.equal(r.guests.filter(Boolean).length,8)
+})
+test('controller players keep their seats while the only private screen becomes ghost',()=>{
+ const r=room()
+ Object.assign(r,{$:()=>({}),pads:[0,1],guests:[{conn:link()}],identity:()=>null})
+ runInNewContext(functions('function asPlayer(', 'function acceptKeeper('),r)
+ assert.ok(r.drawGhost())
+ assert.ok(r.ready())
+ assert.equal(r.playerCount(),3)
+ assert.equal(r.guests[0],null)
+})
+test('phase dash crosses walls, stops inside the manor and leaves no invalid landings',()=>{
+ const r={T:Math.PI*2}
+ runInNewContext(functions('const N=13,M=9','function ride(dt)')+
+  functions('function move(p,x,y,s)','// Ray intersection')+
+  'this.make=seed=>generate(seed);this.setWalls=a=>walls=a',r)
+ r.setWalls([[200,50,38,278]])
+ const p={x:152,y:165,a:0,d:0}
+ assert.equal(r.move(p,1,0,55),0)
+ assert.ok(r.phaseDash(p))
+ assert.equal(p.x,362)
+ assert.equal(p.d,4)
+ assert.equal(r.phaseDash({x:40,y:100,a:Math.PI}),false)
+ for(let seed=1;seed<=30;seed++)for(const s of r.make(seed))for(let i=0;i<32;i++){
+  const g={...s,a:i*Math.PI/16}
+  r.phaseDash(g)
+  assert.ok(r.clear(g.x,g.y))
+ }
+})
+test('countering a partial seal is faster and a haunted seal restores dash',()=>{
+ const game={human:true,ghost:{x:0,y:0,d:3},keepers:[{active:true,x:100,y:100}],seals:[{x:0,y:0,v:.5}],time:120}
+ const r={game,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),tone(){}}
+ runInNewContext(functions('const scores=side','function paintHUD()'),r)
+ r.objectives(1.5)
+ assert.equal(game.seals[0].v,0)
+ r.objectives(6)
+ assert.equal(game.seals[0].owner,-1)
+ assert.equal(game.ghost.d,0)
+})

@@ -1,4 +1,4 @@
-# Midnight Museum · The Lantern Watch 3D · 8 keepers + 1 ghost
+# Midnight Museum · The Lantern Watch 3D · 2–8 players including the ghost
 
 Already hosting an earlier version? Replace index.html and refresh every device after Pages finishes deploying. All players must use this version.
 
@@ -8,7 +8,7 @@ Upload index.html to the root of your GitHub repository. The game includes Three
 2. Select Add file → Upload files. Upload index.html and commit to main.
 3. Under Settings → Pages, choose Deploy from a branch, main, / (root), then Save.
 4. Once deployment finishes, open the HTTPS address shown in Pages. For example, https://YOURNAME.github.io/midnight-museum/
-5. Choose Host on TV on the TV computer. On the phone, scan the QR code or visit the same site, choose Join a room and enter the six-character code. Choose Play as ghost or Play as keeper. Select Start hunt on the TV.
+5. Choose Host on TV. Scan the QR on each phone, or open Join a room and enter the six-character code. Tap Join lobby. Once two people have joined, start the hunt from the TV or first phone.
 
 ## The cats
 
@@ -29,13 +29,13 @@ The TV shows the full manor. Each keeper phone has a personal follow camera. Web
 
 ## TV lobby
 
-Select Fullscreen for couch play. Use a mouse, keyboard arrows and Enter, or the controller D-pad and A to select Host on TV. The ghost player scans the ticket or enters its code on the same site. Start hunt unlocks when the ghost connects. The first phone to join, whether keeper or ghost, can also start the hunt from the lobby. If that phone leaves, the next connected phone gets the button. The TV checks who may start and keeps its own controls.
+The fullscreen button is available on the menu, in the lobby and during play. If iPhone Safari blocks fullscreen, use Share → Add to Home Screen and open the game from the new icon. On TV, navigate with keyboard arrows and Enter or the controller D-pad and A. The first connected phone can start the hunt. If that phone leaves, the next connected phone gets the button.
 
 Hosting is spectator-only. The TV keyboard can pause or change cameras but does not control a cat. The hunt requires one ghost and at least one keeper. Press A in the lobby on a connected gamepad to join, B to drop out and Start to begin. For solo keyboard play select Practice.
 
 ## Extra keepers
 
-Up to eight keepers share the TV, with one additional ghost on a private screen. Browser and hardware limits vary. If some gamepads are missing, use phones as controllers instead. Every phone can use the same QR or code. The ghost chooses Play as ghost. Everyone else chooses Play as keeper. The ghost must join before the host can start.
+Two to eight players share the lobby. At least one must join on a phone or tablet. When the hunt starts, the TV randomly chooses one joined private screen as the ghost. Controllers connected directly to the TV always play keepers. The next round selects a different phone if possible. If your browser limits the number of controllers, join additional players by phone.
 
 During the hunt each keeper phone follows its own cat. The left stick moves, the right stick aims and Focus narrows the beam while increasing its reach. Tap Map to check your position and tap Close to return. Your colored arrow marks your position and the diamonds are seals. Keep the tab visible. Tap Leave to release the seat. Players can also use gamepads paired to their phones.
 
@@ -58,15 +58,15 @@ Seven brass platforms take turns through doorways and travel between rooms. The 
 Five rings contain pendant seals. Stand inside the dotted ring to fill the progress arc. The first side to claim three wins. A completed seal stays locked until the next round.
 
 - Keepers need six seconds per neutral seal. Two or more together are faster. Sweep the corridors and shine your flashlight at the ghost to interrupt its progress or capture it.
-- The ghost needs eight seconds per neutral seal. Stay out of the light and use Boo to stun nearby keepers. If three minutes pass without a keeper victory, the ghost wins.
-- Both sides in the circle stall each other unless the ghost is lit or the keepers are stunned. Progress remains when you leave. The opposing team can reverse partial progress.
+- In multiplayer, haunting takes six seconds against one keeper, dropping by half a second per additional keeper to a minimum of four. Haunting a seal immediately recharges Dash. Stay out of the light and use Boo to stun nearby keepers. If three minutes pass without a keeper victory, the ghost wins.
+- Both sides in the circle stall each other unless the ghost is lit or the keepers are stunned. Progress remains when you leave. Clearing partial enemy progress takes half the usual time. At two seals each, an arrow points to the last seal.
 - Practice uses a computer ghost with a longer eleven-second claim time.
 
 ## Play
 
-One ghost faces one to eight keepers. Keep the host tab visible and both screens awake. Use landscape on the phone.
+One ghost faces one to seven keepers. Keep the host tab visible and both screens awake. Use landscape on the phone.
 - In Practice use WASD, aim with the mouse or arrow keys and focus with Space. On gamepads press A to join, use both sticks and RT to focus. P pauses and Esc returns to the lobby.
-- Ghost uses touch or left stick and A/B. Dash escapes and Boo stuns nearby keepers. Survive three minutes. Keepers win with four cumulative seconds of exposure, faster with overlapping or focused beams.
+- Ghost uses touch or left stick and A/B. Dash crosses walls in the direction you face and lands on clear ground inside the manor. Boo stuns nearby keepers. Survive three minutes. Keepers win with four cumulative seconds of exposure, faster with overlapping or focused beams.
 - For solo play select Practice. To close a room return to the lobby and choose Back.
 
 ## Sound
@@ -83,10 +83,10 @@ The TV sends changed values between full refreshes every two seconds. A phone re
 
 - If a phone drops, leave its tab open. It retries six times and waits while the browser reports being offline. Reloading that same phone tab also requests its previous role where session storage is available. Keeper seats are held for 45 seconds after a detected disconnect.
 - The hunt pauses when the last keeper disconnects, after 3.5 seconds without ghost input, or when the ghost channel closes. It resumes automatically when input returns after an interruption. A manual pause still requires Resume. Choosing Leave intentionally releases the seat.
-- If joining repeatedly fails, check the code, use the same home Wi-Fi, and avoid isolated guest networks. The browser requests a screen wake lock where supported. Keep the phones awake and in the foreground.
+- If you see Room not found, refresh the TV and create a new room. Scan the new QR, which uses a fresh URL per room. If the TV is found but the devices cannot connect, try the same home Wi-Fi and avoid isolated guest networks. Keep the tabs open and visible.
 - Discovery uses a shared service with no availability guarantee. Google and Cloudflare STUN help browsers find direct routes. Some networks require a TURN relay. The game retains PeerJS's default relay settings, whose availability is not guaranteed. No dedicated relay, accounts or persistent game server are included.
 
-Only share the code with intended players. Anyone who knows it can take the vacant ghost seat.
+Only share the code with intended players. Anyone with the code can join an open seat. If the ghost cannot reconnect, return to the lobby on TV and start a new draw.
 
 ## Optional WebSocket relay
 

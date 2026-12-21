@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="data:,"><title>Midnight Museum · The Lantern Watch</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="data:,"><title>Midnight Museum · The Lantern Watch</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}
 body{margin:0;background:radial-gradient(ellipse at 40% 35%,#182a44,#070c1b 76%);color:#fff1c9;font:16px system-ui;overflow:hidden}
@@ -247,6 +247,77 @@ header:has(#link:not([hidden])) #role{display:none}
 #remotePad:not(.live) #buzz{display:none}
 #remotePad.live #padHead #buzz{font-size:min(1.8vw,3.2vh);padding:.5em .72em}
 @media(orientation:portrait){#remotePad.live #padHead #buzz{font-size:2.95vw}}
+/* Lantern menu */
+#home nav{display:grid;gap:.6em;margin:1.45em auto .75em;width:88%}
+#app aside #home nav button{width:100%;display:flex;align-items:center;gap:.85em;padding:.68em 1.1em;margin:0;border-radius:.8em;text-align:left;line-height:1.1;transition:filter .18s,transform .18s}
+#home nav svg{width:1.43em;flex:none}
+#home nav button>*{pointer-events:none}
+#home nav small{display:block;color:inherit;font:500 max(11px,.61em)/1.3 system-ui;letter-spacing:.01em;text-transform:none;margin-top:.2em}
+#home nav button:after{content:"";margin:0 0 0 auto;flex:none}
+#app aside #home #joinGame{background:linear-gradient(#214444,#10282c);color:#edffef;border:1px solid #87b9a6}
+#home .extras{display:flex;justify-content:center;align-items:center}
+#app aside #home .extras button{background:none;border:0;box-shadow:none;border-radius:0;color:#ffdfaa;font:bold .9em Georgia;width:auto;margin:0;padding:.65em .85em;min-height:40px}
+#app aside #home .extras button+button{border-left:1px solid #ad955466}
+#home .ornament,#entry .ornament{display:flex;align-items:center;justify-content:center;gap:.65em;font-size:.74em}
+#home .ornament:before,#home .ornament:after,#entry .ornament:before,#entry .ornament:after{content:"";width:4em;height:1px;background:linear-gradient(90deg,transparent,#e9b36b)}
+#home .ornament:after,#entry .ornament:after{transform:rotate(180deg)}
+#app aside[data-view=home]:after{content:"";position:absolute;pointer-events:none;z-index:-1;width:3px;height:3px;border-radius:50%;color:#ffde95;box-shadow:6vw 23vh 3px,14vw 12vh 1px,25vw 29vh 3px,-6vw 7vh 2px,1vw -20vh 2px,37vw -8vh 2px,-10vw 29vh 1px,29vw -32vh 2px;animation:motes 6s ease-in-out infinite alternate}
+@keyframes motes{from{opacity:.24;transform:translateY(4vh)}to{opacity:.94;transform:translate(1vw,-5vh)}}
+@media(prefers-reduced-motion:reduce){#app aside[data-view=home]:after{animation:none}}
+@media(orientation:portrait){
+ #home nav{width:min(87%,23em);margin-top:1em}
+ #home #joinGame{grid-row:1}
+ #app aside #home #joinGame{color:#2c170a;background:linear-gradient(#ffe1a1,#e6a24b);border:1px solid #dca75e;box-shadow:inset 0 0 0 3px #edb761,inset 0 0 0 4px #674627}
+ #app aside #home #host{color:#edffef;background:linear-gradient(#214444,#10282c);box-shadow:inset 0 0 0 3px #091315;border:1px solid #87b9a6}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #app aside #home{width:41%;left:2%;bottom:2%}
+ #home h1{font-size:4.15em}
+ #app aside #home nav button{font-size:max(13px,1.2em);padding:.5em .8em}
+ #app aside #home .extras button{font-size:11px;padding:.3em .54em;min-height:30px}
+}
+#app aside #entry{font-size:min(4vw,3.55dvh,21px);width:min(88vw,23em);padding:1.65em;text-align:center;border-radius:1.1em;outline-offset:3px}
+#entry h2{font:normal 2.2em Story,Georgia;letter-spacing:-.05em;margin:.22em auto .55em}
+#entry label,#entry p{font:500 max(13px,.88em)/1.4 system-ui}
+#entry p{min-height:2.8em;margin:.9em auto 0;color:#c2e3d8}
+#app aside #entry input{margin:.4em auto .65em;font-size:max(19px,1.6em);border-radius:.35em;letter-spacing:.22em;padding-left:.67em}
+#app aside #entry button{min-height:46px;border-radius:.55em;margin:auto;font-size:max(16px,1.16em)}
+#app aside #entry button:disabled{background:#1c3333;color:#c5ede3;box-shadow:none}
+@media(max-height:450px){#app aside #entry{width:min(67vw,28em);padding:1em;font-size:13px}#entry .ornament{display:none}#entry h2{margin:0 auto .25em;font-size:1.65em}}
+@media(max-height:285px){#entry h2,#entry label{display:none}}
+/* Keep fullscreen reachable on every screen, including devices with display cutouts. */
+#app aside #full,#app header #playFull,#remotePad #padHead #padFull{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
+ min-width:44px;min-height:44px;width:auto;padding:0 12px;margin:0;z-index:4;
+ border-radius:24px;border:1px solid #caa2699e;background:#06191ef0;color:#ffe4b3;
+ font:bold clamp(12px,1.25vw,18px) Georgia;box-shadow:none;touch-action:manipulation}
+.expand svg{width:19px;height:19px;pointer-events:none}
+.expand span{pointer-events:none}
+#app aside #full,#remotePad:not(.live) #padHead #padFull{position:absolute;right:max(2%,env(safe-area-inset-right));top:max(2%,env(safe-area-inset-top))}
+#app aside #cancel,#app aside .sound,#remotePad:not(.live) #exitPad{top:max(2%,env(safe-area-inset-top));left:max(2%,env(safe-area-inset-left))}
+#app aside[data-view=room] #full{right:34%}
+#remotePad:not(.live) #padNet{right:max(3%,env(safe-area-inset-right));top:calc(max(2%,env(safe-area-inset-top)) + 49px)}
+#app header #playFull,#remotePad.live #padHead #padFull{padding:0;flex:none}
+#playFull span,#remotePad.live #padFull span{display:none}
+#remotePad.live #padHead{min-height:46px;padding-left:max(2%,env(safe-area-inset-left));padding-right:max(2%,env(safe-area-inset-right));top:env(safe-area-inset-top)}
+#screenHelp{position:fixed;z-index:30;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(90vw,420px);padding:14px;background:#081a20;color:#ffebca;border:1px solid #c89f69;border-radius:14px;font:600 14px/1.5 system-ui;text-align:center;pointer-events:none}
+@media(orientation:portrait){
+ #app aside[data-view=room] #full{right:3%}
+ #app aside .sound button.glass{padding:.65em .7em}
+ #app header #link{display:none}
+ #app.phone header #playFull{position:fixed;top:max(2%,env(safe-area-inset-top));right:max(2%,env(safe-area-inset-right));padding:0 12px}
+ #app.phone header #playFull span{display:inline}
+ #remotePad.live #padHead button:not(#padFull){padding:.55em .58em}
+ #remotePad.live #padHead #padNumber{font-size:3.45vw}
+}
+@media(max-height:520px){
+ #app aside #full span,#remotePad:not(.live) #padFull span{display:none}
+ #app aside #full,#remotePad:not(.live) #padHead #padFull{padding:0}
+ #app header{min-height:44px}
+ #app.phone article{width:min(96vw,142dvh)}
+ #remotePad:not(.live) #padNet{right:calc(55px + max(2%,env(safe-area-inset-right)));top:6%}
+}
+@media(max-width:355px){#full span{display:none}}
 </style><!--Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -341,37 +412,38 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
+<div id=screenHelp hidden role=status></div>
 <main class=lobby id=app><aside data-view="home">
-<button id=full class=glass>⛶ &nbsp; Fullscreen</button>
+<button id=full class="glass expand"></button>
 <section id=home>
 <h1>Midnight<br><em>Museum</em></h1>
 <div class=ornament>THE LANTERN WATCH</div>
 <nav>
-<button id=host class=gold>Host on TV</button>
-<button id=joinGame>Join a room</button>
-<button id=practice>Practice</button>
+<button id=host class=gold><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h24q2 0 2 2v15q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM16 24v4m-6 0h12M12 15l4-5 4 5-4 5Z"/></svg><span>Host on TV<small>Create a room &amp; QR code</small></span></button>
+<button id=joinGame><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2h12q2 0 2 2v24q0 2-2 2H10q-2 0-2-2V4q0-2 2-2Zm4 4h4m-3 20h2m-5-10h8m-4-4v8"/></svg><span>Join a room<small>Enter a code on this device</small></span></button>
 </nav>
-<button class=glass id=roster>Meet the cats</button> <button class=glass id=rules>How to play</button>
+<div class=extras><button id=practice>Practice</button><button id=roster>Meet the cats</button><button id=rules>How to play</button></div>
 </section>
 <form id=entry hidden>
-<div class="sprite phantom"></div><h2>Join a room</h2>
-<p>Enter the room code on the TV.</p>
-<input aria-label="Room code" id=code maxlength=6 placeholder="ABC123" autocomplete=off autocapitalize=characters spellcheck=false>
-<button class=gold id=joinGhost>Play as ghost</button><button id=joinKeeper>Play as keeper</button>
+<div class=ornament>THE LANTERN WATCH</div><h2>Join a room</h2>
+<label for=code>Room code on the TV</label>
+<input aria-label="Room code" id=code maxlength=6 placeholder="ABC234" autocomplete=off autocapitalize=characters enterkeyhint=go spellcheck=false>
+<button class=gold id=enterRoom>Join lobby</button>
+<p id=joinNote role=status>2–8 players · One phone becomes the ghost.</p>
 </form>
 <section id=room hidden>
 <div id=party>
 <div class=ornament>MIDNIGHT MUSEUM / 01</div>
-<h2>Keeper lobby</h2>
+<h2>Hunt lobby</h2>
 <div id=cast></div>
 <p id=tip>Press A on each controller to join</p>
-<button id=start class=gold disabled>Waiting for ghost…</button>
+<button id=start class=gold disabled>Waiting for players…</button>
 </div>
 <div id=ticket>
 <b>JOIN THE HUNT</b>
 <div id=digits></div>
-<img id=qr alt="Scan to choose a role">
-<div id=hint>Scan to choose a role</div>
+<img id=qr alt="Scan to join">
+<div id=hint>Scan to join</div>
 <button id=copy class=glass>Copy invite link</button>
 </div>
 </section>
@@ -382,8 +454,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </section>
 <section id=how hidden>
 <h2>How to play</h2>
-<p><b>Keepers</b> &nbsp; Hold three diamond rings or shine your beams on the ghost for four seconds. Follow the ripples.</p>
-<p><b>Ghost</b> &nbsp; Haunt three rings or survive until midnight. Dash away from beams and use Boo to stun nearby keepers.</p>
+<p><b>Keepers</b> &nbsp; Restore three diamond rings or shine your beams on the ghost for four seconds. Follow the ripples.</p>
+<p><b>Ghost</b> &nbsp; Haunt three rings or survive until midnight. Dash through walls and use Boo to stun keepers. Haunt a ring to refresh Dash.</p>
 <p>Ride the brass platforms through doors. Sweep the fog with your beam. Shivers and faster pulses mean the ghost is near.</p>
 <p>Left stick moves, right aims, RT focuses. Use the keyboard in Practice. The TV hosts and spectates. Use M, LB or Map for the full maze. Ghost uses touch or A and B.</p>
 </section>
@@ -392,14 +464,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id=cancel class=glass hidden>‹ &nbsp; Back</button>
 </aside>
 <article>
-<header><strong id=suns></strong><strong id=moons></strong><span id=link hidden></span><span id=role></span><strong id=clock></strong><span id=caught></span><button id=mapView>Map</button><button id=back>Lobby &nbsp; Esc</button></header>
+<header><strong id=suns></strong><strong id=moons></strong><span id=link hidden></span><span id=role></span><strong id=clock></strong><span id=caught></span><button id=mapView>Map</button><button id=back>Lobby &nbsp; Esc</button><button id=playFull class=expand></button></header>
 <canvas id=screen1 width=1920 height=1080></canvas>
 <div id=touch hidden><div id=stick><i></i></div><div id=dash>Dash</div><div id=boo>Boo!</div></div>
 <div id=modal hidden><section><b id=sub></b><h2 id=result></h2><button id=ghostStart hidden>Start hunt ▸</button><button id=again>Play again</button><div class=sound></div></section></div>
 <footer><span>WASD move · Mouse or arrows aim · Space focus</span><span>Sticks move / aim · RT focus · M / LB map · P pause</span></footer>
 </article></main>
 <section id=remotePad hidden>
- <div id=padHead><button id=exitPad>Leave</button><span id=padNet hidden></span><h2 id=padNumber></h2><span id=padStatus></span><button id=buzz hidden>Buzz on</button><button id=padMap>Map</button></div>
+ <div id=padHead><button id=exitPad>Leave</button><span id=padNet hidden></span><h2 id=padNumber></h2><span id=padStatus></span><button id=buzz hidden>Buzz on</button><button id=padMap>Map</button><button id=padFull class=expand></button></div>
  <div id=sticks><div><div id=movePad><i></i></div>Move</div><div id=navigator><canvas id=chart width=624 height=432 aria-label="Your position and facing direction on the museum map"></canvas><button id=padStart hidden>Start hunt ▸</button><button aria-pressed=false id=focusPad>Focus</button></div><div><div id=aimPad><i></i></div>Aim</div></div>
 </section>
 <script>
@@ -7004,6 +7076,7 @@ function paintFloor(){
 }
 let emptyPause=false
 function reset(mode){
+ if(mode==='lobby'&&game?.human&&ghostSlot>=0)returnGhost()
  emptyPause=false
  if(mode==='play')getEngine()
  let seed=crypto.getRandomValues(new Uint32Array(1))[0],seals=generate(seed)
@@ -7038,13 +7111,16 @@ function bot(g,k){
 const scores=side=>game.seals.filter(s=>s.owner===side).length
 function objectives(dt){
  const g=game.ghost
+ const hauntSeconds=game.human?Math.max(4,6.5-.5*game.keepers.filter(p=>p.active).length):11
  for(let s of game.seals){
   if(s.owner)continue
   let guards=game.keepers.filter(p=>p.active&&!p.stun&&dist(p,s)<88).length
   let haunting=dist(g,s)<88&&!game.lit
-  if(guards&&!haunting)s.v+=dt*(guards>1?1.25:1)/6
-  if(haunting&&!guards)s.v-=dt/(game.human?8:11)
+  // Clear opposing progress quickly, then build your own at the normal rate.
+  if(guards&&!haunting)s.v+=dt*(guards>1?1.25:1)*(s.v<0?2:1)/6
+  if(haunting&&!guards)s.v-=dt*(s.v>0?2:1)/hauntSeconds
   if(Math.abs(s.v)>=1){
+   if(s.v<0)g.d=0
    s.v=s.owner=Math.sign(s.v);tone(s.owner>0?760:205,.6);tone(s.owner>0?1140:137,.8,undefined,.12)
   }
  }
@@ -7095,12 +7171,17 @@ function controllerInput(){
  focus:btn(p,7)||!!keys.Space||$('focusPad').getAttribute('aria-pressed')==='true'}
 }
 const hasKeepers=()=>guests.some(Boolean)||pads.some(id=>id!=null)
-function ready(){return paired&&hasKeepers()}
+let ghostSlot=-1,ghostSeat=null,previousGhost=null
+function playerCount(){return guests.filter(Boolean).length+pads.filter(id=>id!=null).length+(paired?1:0)}
+function ready(){
+ if(paired)return hasKeepers()
+ return ghostSlot<0&&guests.some(g=>g?.conn.open)&&playerCount()>=2
+}
 const holds=Array(8).fill(null)
 const token=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(16).padStart(8,'0')).join('')
 const identity=c=>/^[a-f0-9]{32}$/.test(c?.metadata?.seat)?c.metadata.seat:null
-function available(i){return !guests[i]&&pads[i]==null&&!(holds[i]?.until>performance.now())}
-function addPad(id){let i=guests.findIndex((_,i)=>available(i));if(i>=0)pads[i]=id}
+function available(i){return i!==ghostSlot&&!guests[i]&&pads[i]==null&&!(holds[i]?.until>performance.now())}
+function addPad(id){if(!guests.some(Boolean)&&ghostSlot<0&&playerCount()>=7)return;let i=guests.findIndex((_,i)=>available(i));if(i>=0)pads[i]=id}
 // A storm can reveal a silhouette, but only flashlight contact adds capture.
 function visibleGhost(s){
  const storm=s.mode==='play'?.48*lampPulse(s.flash):0
@@ -7140,10 +7221,35 @@ function phoneStart(m){
  $('ghostStart').textContent=m.start===1?'Waiting for keeper…':'Start hunt ▸'
  $('padStart').hidden=!keeper||!visible
  $('padStart').disabled=m.start!==2
- $('padStart').textContent=m.start===1?'Waiting for ghost…':'Start hunt ▸'
+ $('padStart').textContent=m.start===1?'Waiting for player 2…':'Start hunt ▸'
  $('focusPad').hidden=keeper&&visible
 }
 for(const id of ['padStart','ghostStart'])$(id).onclick=()=>send({startHunt:true})
+// The chosen player's seat stays reserved while its connection carries ghost frames.
+function asPlayer(conn){
+ linkState(conn).base=null
+ return {conn,at:performance.now(),input:{x:0,y:0,u:0,v:0}}
+}
+function returnGhost(){
+ if(ghostSlot<0)return
+ if(channel?.open)guests[ghostSlot]=asPlayer(channel)
+ ghostSlot=-1;ghostSeat=null;channel=null;paired=false;remote={};autoPaused=false
+ $('hint').textContent='Scan to join'
+ lastLineup=''
+}
+function drawGhost(){
+ returnGhost()
+ const phones=guests.flatMap((g,i)=>g?.conn.open?[i]:[])
+ const others=phones.filter(i=>identity(guests[i].conn)!==previousGhost)
+ const pool=others.length?others:phones
+ if(!pool.length)return false
+ ghostSlot=pool[Math.floor(Math.random()*pool.length)]
+ channel=guests[ghostSlot].conn;guests[ghostSlot]=null
+ previousGhost=ghostSeat=identity(channel)
+ linkState(channel).base=null
+ paired=true;lastPacket=performance.now();nextSend=0;latest=''
+ return true
+}
 function acceptKeeper(conn){
  const id=identity(conn)
  const saved=id?guests.findIndex((g,i)=>identity(g?.conn)===id||holds[i]?.id===id&&holds[i].until>performance.now()):-1
@@ -7152,7 +7258,7 @@ function acceptKeeper(conn){
  const old=guests[i]?.conn
  joinOrder(conn,old)
  holds[i]=null
- guests[i]={conn,at:performance.now(),input:{x:0,y:0,u:0,v:0}}
+ guests[i]=asPlayer(conn)
  old?.close()
  notifySlot(i)
 }
@@ -7207,9 +7313,9 @@ function padStatus(m){
  setKeeperView(live)
  if(!live||seedSeen!==m.seed||!chartSeals.length)drawChart(m)
  clearTimeout(timer);phone=handheld=true;remoteSlot=m.slot
- $('padNumber').textContent='Keeper '+(remoteSlot+1)
+ $('padNumber').textContent=(m.phase==='lobby'?'Player ':'Keeper ')+(remoteSlot+1)
  $('padNumber').style.color=colors[remoteSlot]
- $('padStatus').textContent=m.phase==='play'?(m.stunned?'Stunned!':live?keeperScore(m):'You’re the arrow · Diamonds are seals'):m.phase==='end'?m.result:m.phase==='pause'?'Paused':m.start===2?'Ready · Start from this phone':m.start===1?'First player · Waiting for ghost':'Ready · Waiting for host'
+ $('padStatus').textContent=m.phase==='play'?(m.stunned?'Stunned!':live?keeperScore(m):'You’re the arrow · Diamonds are seals'):m.phase==='end'?m.result:m.phase==='pause'?'Paused':'Ghost drawn at start'
  $('remotePad').hidden=false
  $('app').hidden=true
 }
@@ -7219,10 +7325,13 @@ function menu(name,msg=''){
  screenMode=name;mix();document.querySelector('aside').dataset.view=name;document.activeElement?.blur()
  for(const id of ['home','room','entry','how','gallery'])$(id).hidden=id!==name
  $('cancel').hidden=name==='home'
- $('status').textContent=msg
+ $('status').textContent=name==='entry'?'':msg
+ $('joinNote').textContent=msg||'2–8 players · One phone becomes the ghost.'
+ $('enterRoom').disabled=$('code').readOnly=name==='entry'&&!!msg&&joiningRoom
+ $('enterRoom').textContent=$('enterRoom').disabled?'Joining…':'Join lobby'
  document.querySelector('aside').classList.toggle('compact',name!=='home')
 }
-let retryTimer,signalTimer,joinRole,seat,attempts=0,autoPaused=false,wake,latest='',nextSend=0
+let joiningRoom=false,retryTimer,signalTimer,joinRole,seat,attempts=0,autoPaused=false,wake,latest='',nextSend=0
 const sessionKey='museum-seat'
 function remember(value){
  try{if(value)sessionStorage.setItem(sessionKey,JSON.stringify(value));else sessionStorage.removeItem(sessionKey)}catch{}
@@ -7239,6 +7348,7 @@ async function keepAwake(){
  }catch{}
 }
 function clearConnection(){
+ joiningRoom=false;ghostSlot=-1;ghostSeat=null;previousGhost=null
  setKeeperView(false);joinNumber=0;phoneStart({});resetView();$('link').hidden=$('padNet').hidden=true
  clearTimeout(timer);clearTimeout(retryTimer);clearTimeout(signalTimer)
  const old=peer
@@ -7252,7 +7362,7 @@ function leave(){
  if(phone)send({bye:true})
  remember(null)
  clearConnection();reset('lobby');menu('home')
- if(location.hash)history.replaceState(null,'',location.pathname+location.search)
+ setInvite('')
 }
 function fail(msg){
  const joining=screenMode==='entry'
@@ -7434,8 +7544,8 @@ function prediction(target,input,dt,pad){
  }
  const speed=pad?(input.focus?pace.focus:pace.keeper):pace.ghost
  let {x,y}=input
- if(!pad&&target.d>3.79){x=Math.cos(target.a);y=Math.sin(target.a)}
- const rate=!pad&&target.d>3.79?660:speed
+ if(!pad&&target.d>3.78)return localPose={...target}
+ const rate=speed
  const aim=pad&&(input.u||input.v)?Math.atan2(input.v,input.u):x||y?Math.atan2(y,x):target.a
  // Bound speculative movement. Correct drift from turns, platforms and late input.
  const goal={...target,a:aim}
@@ -7601,8 +7711,9 @@ function retry(reason){
  if(!peer||screenMode!=='entry')return
  clearConnection()
  game.mode='lobby'
- if(navigator.onLine!==false&&++attempts>6)return fail(reason+' Check the room code and try the same home Wi-Fi.')
- menu('entry','Reconnecting to '+code+' · '+attempts+'/6')
+ if(navigator.onLine!==false&&++attempts>6)return fail(reason+' Refresh the TV, create a new room and scan again.')
+ joiningRoom=true
+ menu('entry',reason+' Retrying '+attempts+'/6…')
  function resume(){
   if(navigator.onLine===false){menu('entry','Offline · Waiting for network…');retryTimer=setTimeout(resume,800);return}
   openRoom(false,Math.max(1,attempts),joinRole)
@@ -7624,16 +7735,17 @@ function lost(conn,bye=false){
  channel=null;paired=false;remote={}
  conn.close()
  pauseForGhost()
- if(bye){autoPaused=false;emptyPause=false}
- $('start').disabled=true;$('start').textContent='Waiting for ghost…'
- $('hint').textContent='Scan to choose a role'
+ if(bye){autoPaused=false;emptyPause=false;reset('lobby')}
+ $('start').disabled=true;$('start').textContent='Waiting for players…'
+ $('hint').textContent='Scan to join'
 }
 function attach(conn,owner){
  conn.on('error',()=>lost(conn))
  conn.on('close',()=>lost(conn))
  conn.on('open',()=>{
   if(peer!==owner)return conn.close()
-  if(screenMode==='room'&&conn.metadata?.role==='keeper')return acceptKeeper(conn)
+  if(screenMode==='entry')$('joinNote').textContent='Connected · Waiting for a seat…'
+  if(screenMode==='room'&&(ghostSlot<0||!ghostSeat||identity(conn)!==ghostSeat))return acceptKeeper(conn)
   const old=channel
   if(old&&(!identity(conn)||identity(conn)!==identity(old))){conn.send({busy:true});setTimeout(()=>conn.close(),500);return}
   if(screenMode==='room')joinOrder(conn,old)
@@ -7665,10 +7777,15 @@ function attach(conn,owner){
   if(screenMode==='entry'){
    m=decodeFrame(conn,m)
    if(!m)return
-   if(m.full)return fail('All eight keeper slots are occupied.')
+   if(m.full)return fail('All eight places are taken. Try again when someone leaves.')
+   if(m.state&&handheld){
+    setKeeperView(false);resetView();clearSticks();handheld=false;remoteSlot=-1
+    $('remotePad').hidden=true;$('app').hidden=false;latest='';nextSend=0
+   }
+   if(m.slot!=null&&!handheld){actions={};joy={x:0,y:0};resetView();latest='';nextSend=0}
    if(!phone&&(m.slot!=null||m.state)){
     attempts=0;remember({code,role:joinRole,seat})
-    history.replaceState(null,'','#join='+code)
+    setInvite(code)
    }
    phoneStart(m)
    if(m.slot!=null)return padStatus(m)
@@ -7751,14 +7868,15 @@ class RoomSocket extends RoomEvents{
  disconnect(){this.ws.close()}
  destroy(){this.destroyed=true;this.ws.close();this.links.clear()}
 }
-function openRoom(hosting,attempt=0,role='ghost'){
+function openRoom(hosting,attempt=0,role='keeper'){
  clearConnection()
+ joiningRoom=!hosting
  menu(hosting?'pending':'entry',hosting?'Creating room…':attempt?'Reconnecting to '+code+' · '+attempt+'/6':'Connecting to room…')
  if(hosting)pads.fill(null)
  if(hosting)code=Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>alphabet[n%32]).join('')
  else if(!attempt){
   code=$('code').value.trim().toUpperCase()
-  if(!/^[A-Z0-9]{6}$/.test(code))return menu('entry','Enter six letters or numbers.')
+  if(!/^[A-Z0-9]{6}$/.test(code)){joiningRoom=false;return menu('entry','Enter six letters or numbers.')}
   const saved=savedSeat()
   joinRole=role;attempts=0
   seat=saved?.code===code&&saved.role===role?saved.seat:token()
@@ -7766,7 +7884,7 @@ function openRoom(hosting,attempt=0,role='ghost'){
  const target=prefix+code
  let p
  // Trickle ICE starts with local candidates. Keep direct and relay routes eligible.
- const config={iceTransportPolicy:'all',iceCandidatePoolSize:1,iceServers:[
+ const config={iceTransportPolicy:'all',iceCandidatePoolSize:0,iceServers:[
   {urls:'stun:stun.cloudflare.com:3478'},
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:stun1.l.google.com:19302'},
@@ -7775,21 +7893,31 @@ function openRoom(hosting,attempt=0,role='ghost'){
  try{p=peer=relayOrigin?new RoomSocket(hosting,code,{role,seat,v:wireVersion,view3d:true}):new Peer(hosting?target:'museum-'+token(),{debug:0,config})}
  catch{return fail(relayOrigin?'Check the relay address.':'WebRTC unavailable. Try a recent Chrome or Safari browser.')}
  keepAwake()
- timer=setTimeout(()=>hosting?fail('Room creation timed out. Please retry.'):retry('Connection timed out.'),hosting?21000:10000)
+ timer=setTimeout(()=>hosting?fail('Room creation timed out. Please retry.'):retry('Room service timed out.'),hosting?21000:12000)
  p.on('open',()=>{
   if(peer!==p)return
   if(!hosting){
-   try{attach(p.connect(target,{metadata:{role,seat,v:wireVersion,view3d:true},serialization:'json',reliable:true}),p)}
+   clearTimeout(timer)
+   $('joinNote').textContent='Finding TV '+code+'…'+(attempt?' · Retry '+attempt+'/6':'')
+   timer=setTimeout(()=>retry('No link to TV. Try the same home Wi-Fi.'),16000)
+   try{
+    const conn=p.connect(target,{metadata:{role,seat,v:wireVersion,view3d:true},serialization:'json',reliable:true})
+    attach(conn,p)
+    const rtc=conn.peerConnection
+    rtc?.addEventListener('signalingstatechange',()=>{
+     if(peer===p&&!phone&&rtc.remoteDescription)$('joinNote').textContent='TV found · Connecting devices…'
+    })
+   }
    catch{retry('Could not contact the TV.')}
    return
   }
   clearTimeout(timer);clearTimeout(signalTimer);clearTimeout(retryTimer)
   if(screenMode==='room'){$('status').textContent='';return}
-  const url=new URL(location.href);url.search='';url.hash='join='+code;invite=url.href
+  const url=new URL(location.href);url.search='?room='+code;url.hash='join='+code;invite=url.href
   const qr=qrcode(0,'M');qr.addData(invite);qr.make()
   $('digits').textContent=code;$('qr').src=qr.createDataURL(6)
-  $('start').disabled=true;$('start').textContent='Waiting for ghost…'
-  $('hint').textContent='Scan to choose a role';$('copy').textContent='Copy invite link'
+  $('start').disabled=true;$('start').textContent='Waiting for players…'
+  $('hint').textContent='Scan to join';$('copy').textContent='Copy invite link'
   menu('room')
  })
  p.on('connection',conn=>{if(hosting&&peer===p)attach(conn,p);else conn.close()})
@@ -7820,7 +7948,10 @@ function openRoom(hosting,attempt=0,role='ghost'){
    return
   }
   if(!hosting){
-   if(!phone)retry(err.type==='peer-unavailable'?'Room not found.':'Could not reach the TV.')
+   if(!phone){
+    if(err.type==='peer-unavailable'&&attempt>=2&&savedSeat()?.code!==code)return fail('Room not found. Check the TV code or refresh the TV and scan a new room.')
+    retry(err.type==='peer-unavailable'?'Room not found.':'Could not reach the TV.')
+   }
    return
   }
   fail('Could not reach multiplayer ('+err.type+'). Check your internet and retry.')
@@ -7828,7 +7959,12 @@ function openRoom(hosting,attempt=0,role='ghost'){
 }
 $('host').onclick=()=>openRoom(true)
 $('joinGame').onclick=()=>{menu('entry');$('code').focus()}
-$('entry').onsubmit=e=>{e.preventDefault();$('code').blur();openRoom(false,0,e.submitter===$('joinKeeper')?'keeper':'ghost')}
+$('entry').onsubmit=e=>{e.preventDefault();if(!joiningRoom)openRoom(false)}
+$('code').onpaste=e=>{
+ const raw=e.clipboardData?.getData('text')||''
+ const value=raw.match(/[?#&](?:room|join)=([a-z0-9]{6})\b/i)?.[1]||raw.replace(/[\s-]/g,'')
+ if(/^[a-z0-9]{6}$/i.test(value)){e.preventDefault();$('code').value=value.toUpperCase()}
+}
 $('cancel').onclick=leave
 $('practice').onclick=()=>start()
 $('copy').onclick=async()=>{
@@ -7851,6 +7987,7 @@ document.addEventListener('visibilitychange',refreshLink)
 addEventListener('online',refreshLink)
 function start(){
  if(phone||!(screenMode==='home'||(screenMode==='room'&&ready())))return
+ if(screenMode==='room'&&!drawGhost())return
  document.querySelector('footer span').textContent=paired?'Spectator · P pause · Esc lobby':'WASD move · Mouse or arrows aim · Space focus'
  autoPaused=false;reset('play');game.human=paired;mouse=null;remote={};tone(550,.2)}
 function pause(){if(phone)return;if(game.mode==='play')game.mode='pause';else if(game.mode==='pause'&&(!game.human||ready()))game.mode='play'}
@@ -8010,6 +8147,7 @@ onkeydown=e=>{
  if(e.code==='KeyM'&&!e.repeat&&e.target.tagName!=='INPUT'){if(keeperLive)$('padMap').click();else overview=!overview}
  if(e.target.tagName==='INPUT'){if(e.key==='Escape')leave();return}
  if(!phone&&game.mode==='lobby'){
+ if(e.code==='Enter'&&screenMode==='entry'&&e.target.tagName==='BUTTON')return
  if(e.code==='Escape'){leave();return}
  if(screenMode==='gallery'&&['ArrowRight','ArrowLeft'].includes(e.code)){selectCat(e.code==='ArrowLeft'?-1:1);return}
  if(['ArrowUp','ArrowDown','Enter'].includes(e.code)){
@@ -8042,16 +8180,37 @@ for(let [name,action] of [['dash','d'],['boo','b'],['stick','move']]){
 const key=k=>+!!keys[k],axis=(p,i)=>Math.abs(p?.axes[i])>.18?p.axes[i]:0,btn=(p,i)=>!!p?.buttons[i]?.pressed
 let devices=[],prev={}
 $('rules').onclick=()=>menu('how')
-$('full').onclick=async()=>{
- try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
- catch{$('status').textContent='Use the browser fullscreen command.'}
+const screenButtons=document.querySelectorAll('button.expand')
+const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)
+let helpTimer
+function screenLabel(){
+ const on=isFull(),label=on?'Exit fullscreen':'Fullscreen'
+ const path=on?'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6'
+ for(const btn of screenButtons){
+  btn.title=label;btn.setAttribute('aria-label',label);btn.setAttribute('aria-pressed',String(on))
+  btn.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg><span>'+label+'</span>'
+ }
 }
-if(!document.fullscreenEnabled)$('full').hidden=true
-document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Exit fullscreen':'⛶  Fullscreen'}
+async function toggleScreen(){
+ const root=document.documentElement,help=$('screenHelp')
+ help.hidden=true;clearTimeout(helpTimer)
+ try{
+  if(isFull())await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
+  screenLabel()
+ }catch{
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
+  help.textContent=navigator.standalone||matchMedia('(display-mode: standalone)').matches?'Already running as a home screen app.':ios?'For fullscreen, open this page in Safari, tap Share → Add to Home Screen, then launch it from there.':'Fullscreen is unavailable here. Open the game directly in your browser and use its fullscreen option.'
+  help.hidden=false;helpTimer=setTimeout(()=>help.hidden=true,7000)
+ }
+}
+for(const btn of screenButtons)btn.onclick=toggleScreen
+for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,screenLabel)
+screenLabel()
 let lastLineup=''
 function updateStart(){
  $('start').disabled=!ready()
- $('start').textContent=!paired?'Waiting for ghost…':!hasKeepers()?'Waiting for keeper…':'Start hunt  ▸'
+ $('start').textContent=ready()?'Start hunt  ▸':guests.some(Boolean)?'Waiting for player 2…':'Join with a phone…'
 }
 function lineup(){
  const state=guests.map(Boolean).join()+pads.join(',')+'-'+paired
@@ -8062,8 +8221,8 @@ function lineup(){
  const name=guests[i]?'Phone':pads[i]!=null?'Pad '+(pads[i]+1):'Open'
  return '<div class="seat '+(active?'':'off')+'" style="--color:'+col+'"><canvas class=cat width=240 height=240></canvas><span class=breed>'+breeds[i]+'</span><span>P'+(i+1)+' · '+name+'</span></div>'
  }).join('')
- portraits();$('ticket').classList.toggle('ready',paired)
- $('tip').textContent=guests.every((g,i)=>g||pads[i]!=null)?'Eight keepers ready':'TV spectates · Press A or scan to join'
+ portraits();$('ticket').classList.toggle('ready',ready())
+ $('tip').textContent=playerCount()+' / 8 players · One random phone becomes the ghost · A joins as keeper'
 }
 function navigate(n){
  let buttons=[...document.querySelectorAll('aside button')].filter(b=>!b.disabled&&b.offsetWidth&&b.id!=='full')
@@ -8111,11 +8270,22 @@ function ghostInput(){
 }
 function move(p,x,y,s){
  let k=s/Math.max(1,Math.hypot(x,y))
- function clear(a,b){return a>38&&a<W-38&&b>38&&b<H-38&&!walls.some(([l,t,w,h])=>a>l-18&&a<l+w+18&&b>t-18&&b<t+h+18)}
  let old=p.x,Y=p.y
  if(clear(p.x+x*k,p.y))p.x+=x*k
  if(clear(p.x,p.y+y*k))p.y+=y*k
  return Math.hypot(p.x-old,p.y-Y)
+}
+function clear(a,b){return a>38&&a<W-38&&b>38&&b<H-38&&!walls.some(([l,t,w,h])=>a>l-18&&a<l+w+18&&b>t-18&&b<t+h+18)}
+// Phase to the furthest legal landing. Never simulate a tick inside a wall.
+function phaseDash(g){
+ const dx=Math.cos(g.a),dy=Math.sin(g.a)
+ for(let reach=210;reach>=12;reach-=3){
+  const x=g.x+dx*reach,y=g.y+dy*reach
+  if(!clear(x,y))continue
+  g.x=x;g.y=y;g.d=4
+  return true
+ }
+ return false
 }
 // Ray intersection with the same rectangular exhibits used by movement.
 function ray(p,a,max){
@@ -8135,9 +8305,8 @@ function tick(dt){
  if(game.human)remote={x:remote.x,y:remote.y}
  if(!game.human)input=bot(g,k)
  if(input.x||input.y)g.a=Math.atan2(input.y,input.x)
- if(input.d&&!g.d){g.d=4;tone(145,.24,770)}
- let dash=g.d>3.79
- move(g,dash?Math.cos(g.a):input.x||0,dash?Math.sin(g.a):input.y||0,dt*(dash?660:pace.ghost))
+ if(input.d&&!g.d&&phaseDash(g))tone(145,.24,770)
+ else move(g,input.x||0,input.y||0,dt*pace.ghost)
  if(input.b&&!g.b){
  g.b=7;tone(245,.7,61);tone(252,.8,65,.04)
  let hit=false
@@ -8384,10 +8553,50 @@ function draw(t,dt,gameView=game){
  if((!phone||handheld)&&mode!=='end')fog(handheld?[keepers[remoteSlot]]:team,show)
  lightRooms()
  c.save();c.scale(cam.z,cam.z*tilt);c.translate(-cam.x,-cam.y)
+ if(phone&&!handheld&&g.d>3.62&&!gentle.matches){
+  const fade=(g.d-3.62)/.38
+  c.save();c.globalAlpha=fade
+  for(let j=1;j<=8;j++){
+   const x=g.x-Math.cos(g.a)*j*21,y=g.y-Math.sin(g.a)*j*21-37+Math.sin(j)*9
+   glow(x,y,48-j*3,'#75ffdfb0');dot(x,y,9-j,'#dcfff4')
+  }
+  dot(g.x,g.y,(1-fade)*95+26,mint,4);c.restore()
+ }
  if(show&&game.lit)caughtSpirit(g,t,show)
  if(mode==='play'&&(!phone||handheld))for(const p of handheld?[keepers[remoteSlot]]:team)warning(p,t)
  c.restore()
  if(!handheld){radar(team,game);paintHUD()}
+ if(mode==='play')huntCue(game,team,t)
+}
+// Use only the current viewer's snapshot, including redacted keeper frames.
+function huntCue(view,team,t){
+ const ghost=phone&&!handheld
+ const open=view.seals.filter(s=>!s.owner)
+ const player=ghost?view.ghost:handheld?view.keepers[remoteSlot]:team[0]
+ if(!player||!open.length)return
+ const here=open.find(s=>dist(player,s)<88)
+ const final=open.length===1
+ let msg=''
+ if(view.time>177)msg=ghost?'YOU ARE THE GHOST  ·  Dash through walls':handheld?'KEEPER  ·  Hold rings or catch the ghost':'Hold three rings or catch the ghost'
+ else if(here&&(ghost||handheld||!view.human)){
+  const amount=here.v*(ghost?-1:1)
+  msg=ghost&&view.lit?'In the light!':player.stun?'Stunned':amount<0?'Clearing seal':(ghost?'Haunting ':'Restoring ')+Math.floor(amount*100)+'%'
+ }else if(final)msg='Final seal'
+ if(final&&!here){
+  const s=open[0],dx=(s.x-cam.x)*cam.z-VW/2,dy=(s.y-cam.y)*cam.z*tilt-VH/2
+  const scale=Math.max(1,Math.abs(dx)/(VW/2-85),Math.abs(dy)/(VH/2-115))
+  const x=VW/2+dx/scale,y=VH/2+dy/scale
+  c.save();c.translate(x,y);c.rotate(scale>1?Math.atan2(dy,dx):Math.PI/2)
+  const a=scale>1?0:-123+(gentle.matches?0:8*Math.sin(t/250))
+  glow(a,0,64,'#ffbf3bcc');c.fillStyle='#fff2ad'
+  c.beginPath();c.moveTo(a+24,0);c.lineTo(a-17,24);c.lineTo(a-7,0);c.lineTo(a-17,-24);c.fill();c.restore()
+ }
+ if(msg){
+  const width=msg.length*20+65
+  box((VW-width)/2,75,width,64,'#09181bf2',26)
+  label(msg,VW/2,119,32,ghost?mint:'#ffe4a9')
+ }
+
 }
 
 $('mapView').onclick=()=>{overview=!overview}
@@ -8448,11 +8657,22 @@ function loop(now){
  for(let [id,v] of [['dash',game.ghost.d],['boo',game.ghost.b]])$(id).textContent=v?Math.ceil(v):id==='dash'?'Dash':'Boo!'
  if(!phone&&L){if(screenMode==='room')lineup();else if(screenMode==='gallery')gallery(now)}else draw(now,dt,phone?phoneView(dt):game);requestAnimationFrame(loop)
 }
-const autoCode=new URLSearchParams(location.hash.slice(1)).get('join')
-if(autoCode){
+function setInvite(value){
+ const url=new URL(location.href)
+ if(!value)url.searchParams.delete('room')
+ url.hash=value?'join='+value:''
+ try{history.replaceState(null,'',url)}catch{}
+}
+function readInvite(){
+ if(peer||joiningRoom||game.mode!=='lobby'||!['home','entry'].includes(screenMode))return
+ const value=new URLSearchParams(location.hash.slice(1)).get('join')||new URLSearchParams(location.search).get('room')
+ if(!/^[a-z0-9]{6}$/i.test(value||''))return
+ const autoCode=value.toUpperCase()
  $('code').value=autoCode;menu('entry')
  const saved=savedSeat()
- if(saved?.code===autoCode)openRoom(false,0,saved.role)
+ if(saved?.code===autoCode)openRoom(false)
 }
+addEventListener('hashchange',readInvite)
+readInvite()
 requestAnimationFrame(loop)
 </script></html>
