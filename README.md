@@ -35,7 +35,7 @@ Hosting is spectator-only. The TV keyboard can pause or change cameras but does 
 
 ## Extra keepers
 
-Two to eight players share the lobby. At least one must join on a phone or tablet. When the hunt starts, the TV randomly chooses one joined private screen as the ghost. Controllers connected directly to the TV always play keepers. The next round selects a different phone if possible. If your browser limits the number of controllers, join additional players by phone.
+Two to eight players share the lobby. At least one must join on a phone or tablet. When the hunt starts, the TV randomly chooses one joined private screen as the ghost. Controllers connected directly to the TV always play keepers. Everyone joins with the same button. At the start of each hunt a ticking portrait wheel reveals the ghost on the TV and each player’s role on their own screen. The round clock waits for the reveal. The next round selects a different phone if possible. If your browser limits the number of controllers, join additional players by phone.
 
 During the hunt each keeper phone follows its own cat. The left stick moves, the right stick aims and Focus narrows the beam while increasing its reach. Tap Map to check your position and tap Close to return. Your colored arrow marks your position and the diamonds are seals. Keep the tab visible. Tap Leave to release the seat. Players can also use gamepads paired to their phones.
 
@@ -71,7 +71,7 @@ One ghost faces one to seven keepers. Keep the host tab visible and both screens
 
 ## Sound
 
-Tap or click a button or press a key to enable browser audio. Music and Effects can be switched independently from the home screen or the TV pause screen. Each browser remembers its settings. The TV plays the music during multiplayer. A minor-key string ensemble and glass chimes share a reverberant hall. The heartbeat accelerates in the last 35 seconds. Phones play local button cues. Some browsers require a tap or key press even when using a gamepad.
+Tap or click a button or press a key to enable browser audio. Music and Effects can be switched independently from the home screen or the TV pause screen. Each browser remembers its settings. The TV plays the music during multiplayer. A minor-key string ensemble and glass chimes share a reverberant hall. The heartbeat accelerates in the last 35 seconds. The TV plays a ghostly call when Boo fires. Only keepers caught in its radius with a clear line of sight hear the startled cat cry on their own devices. A missed Boo gives no sound cue to keeper phones. Ghost phones hear their own dash, Boo and beam contact. Both roles hear seal chimes. After a reload, tap the screen to resume audio if needed. Some browsers require a tap or key press even when using a gamepad.
 
 ## Connections
 

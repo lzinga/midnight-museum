@@ -215,7 +215,7 @@ header button{font:bold 1em Georgia;text-transform:none;color:#ffe1a3}
 #padNet{position:absolute;right:2.5%;top:5%;font-size:min(1.6vw,3.3vh)}
 header:has(#link:not([hidden])) #role{display:none}
 @media(orientation:portrait){#padNet{top:2%;font-size:2.8vw}#link{font-size:.65em}}
-#remotePad #padStart,#ghostStart{font:bold clamp(15px,2.3vh,23px) Georgia;letter-spacing:.01em;text-transform:none;color:#211708;background:linear-gradient(#ffdfa1,#e8a44b);border-radius:2em;padding:.72em 1.45em;box-shadow:inset 0 0 0 2px #95642d}
+#remotePad #padStart{font:bold clamp(15px,2.3vh,23px) Georgia;letter-spacing:.01em;text-transform:none;color:#211708;background:linear-gradient(#ffdfa1,#e8a44b);border-radius:2em;padding:.72em 1.45em;box-shadow:inset 0 0 0 2px #95642d}
 #remotePad #padStart:disabled{background:#1a2d30;color:#dbcca9}
 #padMap{display:none}
 #remotePad.live{display:block;position:relative;overflow:hidden;background:#050b13}
@@ -318,6 +318,21 @@ header:has(#link:not([hidden])) #role{display:none}
  #remotePad:not(.live) #padNet{right:calc(55px + max(2%,env(safe-area-inset-right)));top:6%}
 }
 @media(max-width:355px){#full span{display:none}}
+#ritual{position:fixed;inset:0;z-index:12;display:grid;justify-items:center;align-content:center;text-align:center;background:radial-gradient(ellipse at 50% 43%,#254c4a,#06161d 57%,#020910);font-size:min(4vw,3.5dvh);color:#ffefcf;isolation:isolate}
+#ritual:before{content:"";position:absolute;inset:3%;border:1px solid #dfbb744f;outline:1px solid #dfbb7430;outline-offset:5px;border-radius:2em;pointer-events:none}
+#drawTitle{font:bold .93em Georgia;letter-spacing:.26em;text-transform:uppercase;color:#f7d28e}
+#drawTitle:before,#drawTitle:after{content:" ✧ "}
+#locket{position:relative;margin:2.25em auto 1.9em;width:12em;height:12em;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#416c68,#0f272d 69%);border:2px solid #eed18c;box-shadow:0 0 0 .26em #192021,0 0 0 .32em #c9a964,0 0 3em #ffc87736}
+#locket:before,#locket:after{content:"";position:absolute;inset:-1.15em;border:2px dotted #ffd9929c;border-radius:50%;animation:orbit 14s linear infinite}
+#locket:after{inset:-.82em;border:0;background:repeating-conic-gradient(#efc97c 0deg 1.6deg,transparent 1.6deg 15deg);mask:radial-gradient(transparent 66%,black 66%);animation-direction:reverse}
+#drawCat,#wisp{width:94%;grid-area:1/1;box-shadow:none}
+#wisp{filter:drop-shadow(0 0 .65em #71ffca99);animation:floatIn .58s ease-out both}
+#drawName{font:normal 2.1em/1.14 Story,Georgia;text-shadow:0 .08em .35em #000}
+#drawHint{font:600 1em system-ui;color:#baf7e6;margin-top:.5em;min-height:1.5em}
+#ritual.chosen #locket{box-shadow:0 0 0 .28em #27484a,0 0 0 .35em #72f6df,0 0 5em #4ff3d696}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes floatIn{0%{transform:scale(.25) rotate(-18deg);opacity:.2}60%{transform:scale(1.13) rotate(8deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#locket:before,#locket:after,#wisp{animation:none}}
 </style><!--Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -412,6 +427,19 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
+<section id=ritual hidden aria-label="Ghost draw">
+ <div id=drawTitle>Midnight Museum</div>
+ <div id=locket>
+  <canvas id=drawCat width=240 height=240></canvas>
+  <svg id=wisp viewBox="0 0 180 180" hidden aria-hidden="true">
+   <defs><linearGradient id=veil x2="0" y2="1"><stop stop-color="#ffffec"/><stop offset=".6" stop-color="#bcffe8"/><stop offset="1" stop-color="#4ec8bc"/></linearGradient></defs>
+   <path fill="url(#veil)" stroke="#effff3" stroke-width="3" d="M22 136Q42 115 39 74C36 1 145 4 143 76Q141 120 163 133Q141 153 119 137Q91 168 65 139Q42 155 22 136Z"/>
+   <g fill="#123646"><ellipse cx="70" cy="75" rx="8" ry="14"/><ellipse cx="112" cy="75" rx="8" ry="14"/><ellipse cx="91" cy="102" rx="10" ry="13"/></g>
+   <path d="M33 104Q2 76 12 63Q25 56 43 90M141 92Q156 54 170 66Q177 83 148 106" fill="url(#veil)" stroke="#effff3" stroke-width="3"/>
+  </svg>
+ </div>
+ <div id=drawName></div><div id=drawHint aria-live=polite></div>
+</section>
 <div id=screenHelp hidden role=status></div>
 <main class=lobby id=app><aside data-view="home">
 <button id=full class="glass expand"></button>
@@ -467,7 +495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <header><strong id=suns></strong><strong id=moons></strong><span id=link hidden></span><span id=role></span><strong id=clock></strong><span id=caught></span><button id=mapView>Map</button><button id=back>Lobby &nbsp; Esc</button><button id=playFull class=expand></button></header>
 <canvas id=screen1 width=1920 height=1080></canvas>
 <div id=touch hidden><div id=stick><i></i></div><div id=dash>Dash</div><div id=boo>Boo!</div></div>
-<div id=modal hidden><section><b id=sub></b><h2 id=result></h2><button id=ghostStart hidden>Start hunt ▸</button><button id=again>Play again</button><div class=sound></div></section></div>
+<div id=modal hidden><section><b id=sub></b><h2 id=result></h2><button id=again>Play again</button><div class=sound></div></section></div>
 <footer><span>WASD move · Mouse or arrows aim · Space focus</span><span>Sticks move / aim · RT focus · M / LB map · P pause</span></footer>
 </article></main>
 <section id=remotePad hidden>
@@ -6836,7 +6864,7 @@ window.fright=remaining=>{
 function flicker(dt){
  game.flash=Math.max(0,game.flash-dt)
  if(game.time<=game.strike){
-  game.flash=.82
+  game.flash=.82;effect('storm')
   game.strike-=12+Math.random()*17
  }
 }
@@ -7074,8 +7102,9 @@ function paintFloor(){
  }
  c=paint
 }
-let emptyPause=false
+let ritual=null,emptyPause=false
 function reset(mode){
+ if(ritual)hideDraw()
  if(mode==='lobby'&&game?.human&&ghostSlot>=0)returnGhost()
  emptyPause=false
  if(mode==='play')getEngine()
@@ -7121,7 +7150,7 @@ function objectives(dt){
   if(haunting&&!guards)s.v-=dt*(s.v>0?2:1)/hauntSeconds
   if(Math.abs(s.v)>=1){
    if(s.v<0)g.d=0
-   s.v=s.owner=Math.sign(s.v);tone(s.owner>0?760:205,.6);tone(s.owner>0?1140:137,.8,undefined,.12)
+   s.v=s.owner=Math.sign(s.v);effect(s.owner>0?'restore':'haunt')
   }
  }
  const keep=scores(1),haunt=scores(-1)
@@ -7216,15 +7245,12 @@ function firstPhone(){
 }
 function phoneStart(m){
  const visible=!!m.start,keeper=m.slot!=null
- $('ghostStart').hidden=keeper||!visible
- $('ghostStart').disabled=m.start!==2
- $('ghostStart').textContent=m.start===1?'Waiting for keeper…':'Start hunt ▸'
  $('padStart').hidden=!keeper||!visible
  $('padStart').disabled=m.start!==2
  $('padStart').textContent=m.start===1?'Waiting for player 2…':'Start hunt ▸'
  $('focusPad').hidden=keeper&&visible
 }
-for(const id of ['padStart','ghostStart'])$(id).onclick=()=>send({startHunt:true})
+$('padStart').onclick=()=>send({startHunt:true})
 // The chosen player's seat stays reserved while its connection carries ghost frames.
 function asPlayer(conn){
  linkState(conn).base=null
@@ -7331,7 +7357,7 @@ function menu(name,msg=''){
  $('enterRoom').textContent=$('enterRoom').disabled?'Joining…':'Join lobby'
  document.querySelector('aside').classList.toggle('compact',name!=='home')
 }
-let joiningRoom=false,retryTimer,signalTimer,joinRole,seat,attempts=0,autoPaused=false,wake,latest='',nextSend=0
+let joiningRoom=false,retryTimer,signalTimer,seat,attempts=0,autoPaused=false,wake,latest='',nextSend=0
 const sessionKey='museum-seat'
 function remember(value){
  try{if(value)sessionStorage.setItem(sessionKey,JSON.stringify(value));else sessionStorage.removeItem(sessionKey)}catch{}
@@ -7348,6 +7374,7 @@ async function keepAwake(){
  }catch{}
 }
 function clearConnection(){
+ hideDraw();audioFrame=null
  joiningRoom=false;ghostSlot=-1;ghostSeat=null;previousGhost=null
  setKeeperView(false);joinNumber=0;phoneStart({});resetView();$('link').hidden=$('padNet').hidden=true
  clearTimeout(timer);clearTimeout(retryTimer);clearTimeout(signalTimer)
@@ -7490,6 +7517,7 @@ function publish(conn,s,pad=false){
   for(let i=0;i<values.length;i++)if(values[i]!==n.base[i])d.push(i,values[i])
   msg={seq,d}
  }
+ if(mode==='draw'&&ritual)msg.draw={winner:ritual.winner,slots:ritual.slots,elapsed:Math.round(now-ritual.at)}
  if(mode==='lobby'&&firstPhone()===conn)msg.start=ready()?2:1
  // Never advance the baseline when congestion skips a send.
  if(!transmit(conn,msg))return false
@@ -7716,7 +7744,7 @@ function retry(reason){
  menu('entry',reason+' Retrying '+attempts+'/6…')
  function resume(){
   if(navigator.onLine===false){menu('entry','Offline · Waiting for network…');retryTimer=setTimeout(resume,800);return}
-  openRoom(false,Math.max(1,attempts),joinRole)
+  openRoom(false,Math.max(1,attempts))
  }
  retryTimer=setTimeout(resume,Math.min(5000,450*2**(attempts-1)))
 }
@@ -7775,6 +7803,7 @@ function attach(conn,owner){
   if(channel!==conn)return
   lastPacket=performance.now()
   if(screenMode==='entry'){
+   const draw=m.draw
    m=decodeFrame(conn,m)
    if(!m)return
    if(m.full)return fail('All eight places are taken. Try again when someone leaves.')
@@ -7784,9 +7813,12 @@ function attach(conn,owner){
    }
    if(m.slot!=null&&!handheld){actions={};joy={x:0,y:0};resetView();latest='';nextSend=0}
    if(!phone&&(m.slot!=null||m.state)){
-    attempts=0;remember({code,role:joinRole,seat})
+    attempts=0;remember({code,seat})
     setInvite(code)
    }
+   if(draw)showDraw(draw,m.slot??draw.winner,draw.elapsed)
+   else if(ritual)hideDraw()
+   if(m.slot!=null||m.state)phoneEffects(m)
    phoneStart(m)
    if(m.slot!=null)return padStatus(m)
    if(m.busy)return fail('This room already has a ghost.')
@@ -7868,7 +7900,7 @@ class RoomSocket extends RoomEvents{
  disconnect(){this.ws.close()}
  destroy(){this.destroyed=true;this.ws.close();this.links.clear()}
 }
-function openRoom(hosting,attempt=0,role='keeper'){
+function openRoom(hosting,attempt=0){
  clearConnection()
  joiningRoom=!hosting
  menu(hosting?'pending':'entry',hosting?'Creating room…':attempt?'Reconnecting to '+code+' · '+attempt+'/6':'Connecting to room…')
@@ -7878,8 +7910,8 @@ function openRoom(hosting,attempt=0,role='keeper'){
   code=$('code').value.trim().toUpperCase()
   if(!/^[A-Z0-9]{6}$/.test(code)){joiningRoom=false;return menu('entry','Enter six letters or numbers.')}
   const saved=savedSeat()
-  joinRole=role;attempts=0
-  seat=saved?.code===code&&saved.role===role?saved.seat:token()
+  attempts=0
+  seat=saved?.code===code?saved.seat:token()
  }
  const target=prefix+code
  let p
@@ -7890,7 +7922,7 @@ function openRoom(hosting,attempt=0,role='keeper'){
   {urls:'stun:stun1.l.google.com:19302'},
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}
  ]}
- try{p=peer=relayOrigin?new RoomSocket(hosting,code,{role,seat,v:wireVersion,view3d:true}):new Peer(hosting?target:'museum-'+token(),{debug:0,config})}
+ try{p=peer=relayOrigin?new RoomSocket(hosting,code,{role:'keeper',seat,v:wireVersion,view3d:true}):new Peer(hosting?target:'museum-'+token(),{debug:0,config})}
  catch{return fail(relayOrigin?'Check the relay address.':'WebRTC unavailable. Try a recent Chrome or Safari browser.')}
  keepAwake()
  timer=setTimeout(()=>hosting?fail('Room creation timed out. Please retry.'):retry('Room service timed out.'),hosting?21000:12000)
@@ -7901,7 +7933,7 @@ function openRoom(hosting,attempt=0,role='keeper'){
    $('joinNote').textContent='Finding TV '+code+'…'+(attempt?' · Retry '+attempt+'/6':'')
    timer=setTimeout(()=>retry('No link to TV. Try the same home Wi-Fi.'),16000)
    try{
-    const conn=p.connect(target,{metadata:{role,seat,v:wireVersion,view3d:true},serialization:'json',reliable:true})
+    const conn=p.connect(target,{metadata:{role:'keeper',seat,v:wireVersion,view3d:true},serialization:'json',reliable:true})
     attach(conn,p)
     const rtc=conn.peerConnection
     rtc?.addEventListener('signalingstatechange',()=>{
@@ -7959,7 +7991,7 @@ function openRoom(hosting,attempt=0,role='keeper'){
 }
 $('host').onclick=()=>openRoom(true)
 $('joinGame').onclick=()=>{menu('entry');$('code').focus()}
-$('entry').onsubmit=e=>{e.preventDefault();if(!joiningRoom)openRoom(false)}
+$('entry').onsubmit=e=>{e.preventDefault();unlock();if(!joiningRoom)openRoom(false)}
 $('code').onpaste=e=>{
  const raw=e.clipboardData?.getData('text')||''
  const value=raw.match(/[?#&](?:room|join)=([a-z0-9]{6})\b/i)?.[1]||raw.replace(/[\s-]/g,'')
@@ -7985,11 +8017,72 @@ function refreshLink(){
 }
 document.addEventListener('visibilitychange',refreshLink)
 addEventListener('online',refreshLink)
+// The TV alone selects the seat. Each screen rolls the same portraits against
+// the TV's elapsed time, including a phone reconnecting during the reveal.
+const revealAt=2460,drawDuration=4350
+function showDraw(info,slot,elapsed=0){
+ if(ritual){
+  // Catch up if the local animation was suspended between snapshots.
+  ritual.at=Math.min(ritual.at,performance.now()-elapsed)
+  return
+ }
+ ritual={...info,slot,at:performance.now()-elapsed,step:-1}
+ $('ritual').hidden=false
+ $('ritual').classList.remove('chosen')
+ $('drawTitle').textContent='Who will haunt?'
+ $('drawHint').textContent=slot==null?'The museum is choosing…':'You are Player '+(slot+1)
+}
+function hideDraw(){
+ ritual=null;$('ritual').hidden=true
+}
+function rollDraw(now){
+ const r=ritual,age=Math.max(0,now-r.at)
+ const final=age>=revealAt
+ const steps=gentle.matches?1:16
+ const step=final?steps:Math.min(steps-1,Math.floor(steps*(1-Math.pow(1-age/revealAt,1.62))))
+ if(step!==r.step){
+  r.step=step
+  const index=r.slots.indexOf(r.winner)
+  const i=r.slots[(index+step-steps+steps*r.slots.length)%r.slots.length]
+  const ghost=final&&(r.slot==null||r.slot===r.winner)
+  const face=final&&r.slot!=null?r.slot:i
+  const mystery=!final&&r.slots.length===1&&step%2===0
+  $('drawCat').hidden=ghost
+  $('drawCat').style.filter=mystery?'brightness(.12) drop-shadow(0 0 10px #91dfce)':''
+  $('wisp').toggleAttribute('hidden',!ghost)
+  if(!ghost){
+   const ctx=$('drawCat').getContext('2d')
+   ctx.clearRect(0,0,240,240);avatar(ctx,face,240)
+   if(!gentle.matches)$('drawCat').animate?.([{transform:'scale(.84) rotate(-5deg)'},{transform:'scale(1)'}],{duration:final?380:105})
+  }
+  if(final){
+   $('ritual').classList.add('chosen')
+   $('drawTitle').textContent='The hunt begins'
+   $('drawName').textContent=r.slot==null?'Player '+(r.winner+1)+' is the ghost!':ghost?'You’re the ghost!':'You’re a keeper!'
+   $('drawHint').textContent=r.slot==null?'Keepers, light your lanterns':ghost?'Dash through walls · Boo to scare':'Light the ghost · Restore three seals'
+   effect(ghost?'haunt':'restore')
+  }else{
+   $('drawName').textContent=mystery?'Who’s there?':'Player '+(i+1)
+   effect('roll',step)
+  }
+ }
+ if(!phone&&age>=drawDuration){
+  hideDraw()
+  if(!ready()){reset('lobby');return}
+  remote={};lastInput=0;game.mode='play'
+ }
+}
 function start(){
- if(phone||!(screenMode==='home'||(screenMode==='room'&&ready())))return
+ if(ritual||phone||!(screenMode==='home'||(screenMode==='room'&&ready())))return
  if(screenMode==='room'&&!drawGhost())return
  document.querySelector('footer span').textContent=paired?'Spectator · P pause · Esc lobby':'WASD move · Mouse or arrows aim · Space focus'
- autoPaused=false;reset('play');game.human=paired;mouse=null;remote={};tone(550,.2)}
+ autoPaused=false;reset('play');game.human=paired;mouse=null;remote={}
+ if(paired){
+  game.mode='draw'
+  const slots=guests.flatMap((g,i)=>g?.conn.open||i===ghostSlot?[i]:[])
+  showDraw({winner:ghostSlot,slots},null)
+ }else tone(550,.2)
+}
 function pause(){if(phone)return;if(game.mode==='play')game.mode='pause';else if(game.mode==='pause'&&(!game.human||ready()))game.mode='play'}
 $('start').onclick=start;$('again').onclick=()=>game.mode==='pause'?pause():start()
 $('back').onclick=()=>phone?leave():reset('lobby')
@@ -8029,10 +8122,10 @@ function mix(){
 }
 showSound()
 function unlock(){
- if(!window.AudioContext)return
+ if(!window.AudioContext&&!window.webkitAudioContext)return
  try{
   if(!ac){
-   ac=new AudioContext()
+   ac=new (window.AudioContext||window.webkitAudioContext)()
    musicBus=ac.createGain();fxBus=ac.createGain()
    for(const bus of [musicBus,fxBus]){bus.gain.value=0;bus.connect(ac.destination)}
    buildHall();mix();score();setInterval(score,100)
@@ -8048,6 +8141,80 @@ function voice(bus,hz,at,len,vol,wave='sine',attack=.008,end=hz){
  v.gain.linearRampToValueAtTime(vol,at+attack)
  v.gain.exponentialRampToValueAtTime(.00001,at+len)
  o.connect(v);v.connect(bus);o.start(at);o.stop(at+len+.02)
+}
+// Short filtered air bursts and sliding harmonics share the device's FX mute.
+let airBuffer
+function effect(name,step=0){
+ if(!ac||!sound.effects||document.hidden||ac.state!=='running')return
+ const t=ac.currentTime+.005
+ function note(hz,end,len,vol,delay=0,wave='sine',attack=.008){
+  voice(fxBus,hz,t+delay,len,vol,wave,attack,end)
+ }
+ function air(from,to,len,level,delay=0){
+  if(!airBuffer){
+   airBuffer=ac.createBuffer(1,ac.sampleRate,ac.sampleRate)
+   const data=airBuffer.getChannelData(0)
+   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+  }
+  const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),v=ac.createGain(),at=t+delay
+  src.buffer=airBuffer;filter.type='bandpass';filter.Q.value=1.25
+  filter.frequency.setValueAtTime(from,at);filter.frequency.exponentialRampToValueAtTime(to,at+len)
+  v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(level,at+.028)
+  v.gain.exponentialRampToValueAtTime(.0001,at+len)
+  src.connect(filter);filter.connect(v);v.connect(fxBus);src.start(at);src.stop(at+len)
+ }
+ switch(name){
+  case 'roll':
+   note(450+step*32,330,.104,.068,0,'triangle')
+   note(1460+step*24,1270,.073,.03)
+   break
+  case 'scare':
+   // A hollow knock, a two-part startled cat cry and its fading reflection.
+   air(3600,440,.42,.28);note(212,53,.6,.16)
+   for(const [lag,level] of [[.035,.104],[.29,.029]]){
+    note(560,1280,.22,level,lag,'triangle',.042)
+    note(1230,395,.58,level*.9,lag+.092,'triangle',.025)
+    note(1255,475,.5,level*.36,lag+.106)
+   }
+   break
+  case 'boo':
+   air(370,2050,.42,.18)
+   for(const f of [315,321,158])note(f,f*.32,.95,.074,.018,'sine',.068)
+   break
+  case 'dash':
+   air(2900,210,.52,.24);note(810,99,.3,.078,0,'triangle')
+   break
+  case 'storm':
+   air(310,95,.96,.38);note(113,48,.98,.082,.13,'sine',.1)
+   break
+  case 'restore':
+   [523,659,784,1047].forEach((f,i)=>note(f,f,1,.068,.105*i))
+   break
+  case 'haunt':
+   air(480,1800,.85,.13);
+   [587,440,349,147].forEach((f,i)=>note(f,f*.88,1.25,.086,.126*i,'triangle',.032))
+   break
+  case 'beam':
+   note(730,1190,.26,.048);note(1460,2200,.29,.023,.04)
+   break
+ }
+}
+// Compare primitive values because the network decoder reuses its state object.
+let audioFrame
+function phoneEffects(m){
+ const s=m.state,seed=s?.seed??m.seed
+ const phase=s?.mode??m.phase
+ if(phase!=='play'){if(phase!=='pause')audioFrame=null;return}
+ const next={seed,stunned:!!m.stunned,boo:s?.ghost.b||0,dash:s?.ghost.d||0,
+  lit:!!s?.lit,owners:m.owners||s.seals.map(o=>o.owner||0)}
+ const prev=audioFrame
+ audioFrame=next
+ if(next.stunned&&(!prev?.stunned||prev.seed!==seed))effect('scare')
+ if(!prev||prev.seed!==seed)return
+ if(next.boo>prev.boo+1)effect('boo')
+ if(next.dash>prev.dash+1)effect('dash')
+ if(next.lit&&!prev.lit)effect('beam')
+ next.owners.forEach((side,i)=>{if(side&&!prev.owners[i])effect(side>0?'restore':'haunt')})
 }
 function tone(hz,sec,end=hz,delay=0){
  if(!ac||!sound.effects)return
@@ -8166,6 +8333,7 @@ onkeydown=e=>{
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={};actions={};joy={x:0,y:0}}
 onpointerdown=unlock
+addEventListener('touchend',unlock,{passive:true})
 $('screen1').onpointermove=e=>{let r=e.target.getBoundingClientRect();mouse={x:(e.clientX-r.left)*VW/r.width,y:(e.clientY-r.top)*VH/r.height}}
 for(let [name,action] of [['dash','d'],['boo','b'],['stick','move']]){
  const el=$(name)
@@ -8173,7 +8341,7 @@ for(let [name,action] of [['dash','d'],['boo','b'],['stick','move']]){
  const r=el.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,k=Math.max(r.width*.28,Math.hypot(x,y))
  joy={x:x/k,y:y/k};el.firstChild.style.transform='translate('+joy.x*58+'%,'+joy.y*58+'%)'
  }
- el.onpointerdown=e=>{usingPad=false;el.setPointerCapture(e.pointerId);if(action==='move')drag(e);else {tone(action==='d'?480:290,.16,150);actions[action]=true;send(ghostInput())}}
+ el.onpointerdown=e=>{usingPad=false;el.setPointerCapture(e.pointerId);if(action==='move')drag(e);else {actions[action]=true;send(ghostInput())}}
  el.onpointermove=e=>{if(action==='move'&&el.hasPointerCapture(e.pointerId))drag(e)}
  el.onlostpointercapture=()=>{if(action==='move'){joy={x:0,y:0};el.firstChild.style.transform=''}else actions[action]=false}
 }
@@ -8305,13 +8473,13 @@ function tick(dt){
  if(game.human)remote={x:remote.x,y:remote.y}
  if(!game.human)input=bot(g,k)
  if(input.x||input.y)g.a=Math.atan2(input.y,input.x)
- if(input.d&&!g.d&&phaseDash(g))tone(145,.24,770)
+ if(input.d&&!g.d&&phaseDash(g))effect('dash')
  else move(g,input.x||0,input.y||0,dt*pace.ghost)
  if(input.b&&!g.b){
- g.b=7;tone(245,.7,61);tone(252,.8,65,.04)
+ g.b=7;effect('boo')
  let hit=false
  for(let p of k)if(p.active&&dist(p,g)<135&&ray(g,Math.atan2(p.y-g.y,p.x-g.x),135)>=dist(p,g)){p.stun=2;hit=true}
- if(hit){tone(570,.18,1120,.07);tone(1050,.4,390,.22)}
+ if(hit)effect('scare')
  }
  let count=0,reveal=0,clearSight=false
  k.forEach((p,i)=>{
@@ -8337,7 +8505,7 @@ function tick(dt){
  reveal=Math.max(reveal,level*level*(3-2*level))
  if(angle<half&&d<=range)count+=p.focus?1.6:1
  })
- if(count&&!game.lit)tone(880,.15)
+ if(count&&!game.lit)effect('beam')
  game.lit=count>0
  game.charge=Math.min(4,game.charge+count*dt)
  game.mist=clearSight?game.mist+(reveal-game.mist)*(1-Math.exp(-dt*(reveal>game.mist?14:6))):0
@@ -8632,6 +8800,10 @@ let last=0,prior=0,mixedMode
 function loop(now){
  let dt=Math.min(.05,(now-last)/1000);last=now
  poll()
+ if(ritual){
+  rollDraw(now);prior=now
+  requestAnimationFrame(loop);return
+ }
  if(mixedMode!==game.mode){mixedMode=game.mode;mix()}
  if(!phone&&game.mode==='play'&&game.human&&!hasKeepers()){game.mode='pause';emptyPause=true}
  if(!phone&&emptyPause&&game.mode==='pause'&&ready()&&now-lastPacket<1500){emptyPause=false;game.mode='play'}
@@ -8651,7 +8823,7 @@ function loop(now){
  $('touch').hidden=!phone||waiting||usingPad||m!=='play'
  if(!$('modal').hidden){
  $('sub').textContent=waiting?'Stay on diamonds to haunt three seals · Avoid light':m==='pause'?'Intermission':game.reason
- $('result').textContent=waiting?(!paired?'Waiting for TV':!$('ghostStart').hidden?($('ghostStart').disabled?'Invite a keeper':'Ready to hunt'):'Ready · Waiting for start'):m==='pause'?(game.human&&!ready()?'Rejoin · '+code:'Paused'):game.won?'Keepers win!':'Ghost wins!'
+ $('result').textContent=waiting?(!paired?'Waiting for TV':'Ready · Waiting for start'):m==='pause'?(game.human&&!ready()?'Rejoin · '+code:'Paused'):game.won?'Keepers win!':'Ghost wins!'
  $('again').textContent=m==='pause'?'Resume':'Play again'
  }
  for(let [id,v] of [['dash',game.ghost.d],['boo',game.ghost.b]])$(id).textContent=v?Math.ceil(v):id==='dash'?'Dash':'Boo!'

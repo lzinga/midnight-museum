@@ -251,11 +251,51 @@ test('phase dash crosses walls, stops inside the manor and leaves no invalid lan
 })
 test('countering a partial seal is faster and a haunted seal restores dash',()=>{
  const game={human:true,ghost:{x:0,y:0,d:3},keepers:[{active:true,x:100,y:100}],seals:[{x:0,y:0,v:.5}],time:120}
- const r={game,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),tone(){}}
+ const r={game,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),tone(){},effect(){}}
  runInNewContext(functions('const scores=side','function paintHUD()'),r)
  r.objectives(1.5)
  assert.equal(game.seals[0].v,0)
  r.objectives(6)
  assert.equal(game.seals[0].owner,-1)
  assert.equal(game.ghost.d,0)
+})
+test('the TV sends the same timed draw in full snapshots and deltas for both roles',()=>{
+ const r=room(),s=snapshot(),ghost=link(),keeper=link()
+ s.mode='draw'
+ r.ritual={slots:[0,2,4],winner:2,at:10}
+ const pad={phase:'draw',slot:0,seed:s.seed,x:0,y:0,a:0,time:180,flash:0,owners:[0,0,0,0,0]}
+ for(let i=0;i<2;i++){
+  r.publish(ghost,s)
+  r.publish(keeper,pad,true)
+  for(const c of [ghost,keeper]){
+   const packet=c.queue.shift()
+   assert.deepEqual(packet.draw,{winner:2,slots:[0,2,4],elapsed:90})
+   assert.equal(packet.start,undefined)
+  }
+ }
+})
+test('a frightened phone cries once per stun and ignores other players',()=>{
+ const heard=[],r={effect:name=>heard.push(name)}
+ runInNewContext(functions('let audioFrame','function tone('),r)
+ const pad={phase:'play',seed:7,owners:[0,0,0,0,0],stunned:false}
+ r.phoneEffects(pad)
+ r.phoneEffects({...pad,scene:[1,2,3]})
+ assert.deepEqual(heard,[])
+ pad.stunned=true
+ for(let i=0;i<12;i++)r.phoneEffects(pad)
+ r.phoneEffects({...pad,phase:'pause'})
+ r.phoneEffects(pad)
+ assert.deepEqual(heard,['scare'])
+ r.phoneEffects({...pad,stunned:false})
+ r.phoneEffects(pad)
+ assert.deepEqual(heard,['scare','scare'])
+})
+test('ghost hears actions and claimed seals once per transition',()=>{
+ const heard=[],r={effect:name=>heard.push(name)},state=snapshot()
+ runInNewContext(functions('let audioFrame','function tone('),r)
+ r.phoneEffects({state})
+ state.ghost.b=7;state.ghost.d=4;state.lit=true;state.seals[0].owner=1
+ r.phoneEffects({state})
+ r.phoneEffects({state})
+ assert.deepEqual(heard,['boo','dash','beam','restore'])
 })
