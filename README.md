@@ -1,14 +1,16 @@
 # Midnight Museum · The Lantern Watch 3D · 2–8 players including the ghost
 
-Already hosting an earlier version? Replace index.html and the audio folder and refresh every device after Pages finishes deploying. All players must use this version.
+Already hosting an earlier version? Replace index.html, scenery.js and the maps and audio folders and refresh every device after Pages finishes deploying. All players must use this version.
 
-Upload index.html and the audio folder together to the root of your GitHub repository. The game includes Three.js, PeerJS and QR generation in that single file. No npm, API keys or build step required.
+Upload index.html, scenery.js and the maps and audio folders together to the root of your GitHub repository. The game includes Three.js, PeerJS and QR generation in that single file. No npm, API keys or build step required.
 
 1. Create a public repository, for example midnight-museum.
-2. Select Add file → Upload files. Upload index.html and the audio folder, then commit to main.
+2. Select Add file → Upload files. Upload index.html, scenery.js and the maps and audio folders, then commit to main.
 3. Under Settings → Pages, choose Deploy from a branch, main, / (root), then Save.
 4. Once deployment finishes, open the HTTPS address shown in Pages. For example, https://YOURNAME.github.io/midnight-museum/
 5. Choose Host on TV. Scan the QR on each phone, or open Join a room and enter the six-character code. Tap Join lobby. Once two people have joined, start the hunt from the TV or first phone.
+
+The scenery uses the shared hunt timer. The coaster follows a closed 3D spline, the wheels carry suspended cabins, and waves, spray and lights move across the illustrated terrain. The scenery layer uses Canvas 2D to project 3D coordinates with or without WebGL. Enabling reduced motion freezes the ride and weather animations. No extra network messages are sent.
 
 ## The cats
 

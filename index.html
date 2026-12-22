@@ -509,6 +509,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div id=padHead><button id=exitPad>Leave</button><span id=padNet hidden></span><h2 id=padNumber></h2><span id=padStatus></span><button id=buzz hidden>Buzz on</button><button id=padMap>Map</button><button id=padFull class=expand></button></div>
  <div id=sticks><div><div id=movePad><i></i></div>Move</div><div id=navigator><canvas id=chart width=624 height=432 aria-label="Your position and facing direction on the museum map"></canvas><button id=padStart hidden>Start hunt ▸</button><button aria-pressed=false id=focusPad>Focus</button></div><div><div id=aimPad><i></i></div>Aim</div></div>
 </section>
+<script src="scenery.js"></script>
 <script>
 /* PeerJS 1.5.5 and QR generator (c) 2009 Kazuhiko Arase
 Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
@@ -6972,7 +6973,10 @@ function paintFloor(){
   img.src='maps/'+key+'.webp'
  }
  const img=plates[key]
- if(img.naturalWidth)ctx.drawImage(img,0,0,W,H)
+ if(img.naturalWidth){
+  ctx.drawImage(img,0,0,W,H)
+  if(typeof scenery!=='undefined')scenery.build(ctx,seedSeen%parks.length)
+ }
  else tracePark(ctx)
 }
 function showPark(){
@@ -8739,6 +8743,8 @@ function draw(t,dt,gameView=game){
  camera(team,dt,game.ghost)
  c.save();c.scale(cam.z,cam.z*tilt);c.translate(-cam.x,-cam.y)
  c.drawImage(bg,0,0)
+ if(typeof scenery!=='undefined'&&plates[parks[game.seed%parks.length].image]?.naturalWidth)
+  scenery.draw(c,game.seed%parks.length,gentle.matches?0:180-game.time,cam)
  // Thin bands of drifting mist in the window light.
  for(const room of chambers){
   const x=room.window,y=room.y
