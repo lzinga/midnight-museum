@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 
-const source=readFileSync(new URL('../scenery.js',import.meta.url),'utf8')
+const source=readFileSync(new URL('../src/scenery.js',import.meta.url),'utf8')
 // Record positions rather than comparing platform-specific rasterized pixels.
 function scene(){
  let positions=[],depth=0

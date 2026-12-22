@@ -3,11 +3,11 @@ import {runInNewContext} from 'node:vm'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-// Run the actual inline codec without starting the renderer or making network calls.
-const page=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+// Run the actual codec without starting the renderer or making network calls.
+const page=readFileSync(new URL('../src/game.js',import.meta.url),'utf8')
 const functions=(from,to)=>page.slice(page.indexOf(from),page.indexOf(to,page.indexOf(from)))
 function room(){
- const ctx={performance:{now:()=>100},channel:null,pads:[],guests:[],paired:false,screenMode:'room',
+ const ctx={seats:[0,1,2,3,4,5,6,7],available:i=>!ctx.guests[i],performance:{now:()=>100},channel:null,pads:[],guests:[],paired:false,screenMode:'room',
   transmit(conn,data){
    if(conn.blocked)return false
    conn.queue.push(structuredClone(data))

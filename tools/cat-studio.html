@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family cat studio · Midnight Museum</title>
+<style>
+*{box-sizing:border-box}
+body{background:#07171e;color:#ffecc7;font:17px/1.5 system-ui;margin:auto;padding:24px;max-width:900px}
+h1{font: bold 2em Georgia;margin:0}
+main,section{display:flex;flex-wrap:wrap;gap:16px;margin:20px 0}
+article{flex:1 1 260px;background:#122931;border:1px solid #475552;border-radius:18px;padding:15px}
+img,canvas{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+img:not([src]){display:none}
+input,select,button{font:inherit;background:#223a42;color:inherit;padding:6px;border:1px solid #63787b;border-radius:8px;max-width:100%}
+input[type=color]{display:block;width:85px;height:44px}
+button{background:#ffc771;color:#1e1d20;padding:10px 16px;cursor:pointer;font-weight:bold}
+pre{white-space:pre-wrap;word-break:break-word;font-size:14px;color:#bcf3e1}
+</style>
+<h1>Family cat studio</h1>
+<p>Choose a photo for comparison. It stays in this tab. Only the 3D portrait goes into the download.</p>
+<main>
+<article><input type=file accept="image/*" aria-label="Reference photo" id=photo><img id=reference alt="Your reference"></article>
+<article><select id=preset aria-label="Starting cat"></select><canvas width=384 height=384 id=preview></canvas></article>
+</main>
+<label>Name <input id=nickname value="New cat"></label>
+<label>Coat and sweater <input id=coat></label>
+<section id=palette></section>
+<button id=save>Download portrait</button>
+<p>Save the PNG in <code>assets/cats/</code>. Add the following entry to the <code>cats</code> array in <code>src/cats.js</code> with a comma between entries. Use a unique name and ID.</p>
+<pre id=entry></pre>
+<script src="../vendor/three.js"></script>
+<script src="../src/models.js"></script>
+<script src="../src/cats.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+let url,model,entry
+el('photo').onchange=()=>{
+ const file=el('photo').files[0]
+ if(!file)return
+ if(url)URL.revokeObjectURL(url)
+ url=URL.createObjectURL(file)
+ el('reference').src=url
+}
+const fields={fur:'Fur',dark:'Points',eye:'Eyes',knit:'Sweater',color:'Player ring'}
+for(const [key,title] of Object.entries(fields)){
+ const label=document.createElement('label'),field=document.createElement('input')
+ field.type='color';field.id=key;field.onchange=render
+ label.append(title,field);el('palette').append(label)
+}
+cats.forEach((cat,i)=>el('preset').add(new Option(cat.name,i)))
+el('preset').value=cats.findIndex(cat=>cat.id==='bluebell')
+function preset(){
+ const cat=cats[el('preset').value]
+ for(const key in fields)el(key).value=key==='color'?cat.color:'#'+cat[key].toString(16).padStart(6,'0')
+ el('coat').value=cat.coat
+ render()
+}
+function describe(){
+ const name=el('nickname').value.trim()
+ const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+ entry={id,name,coat:el('coat').value,pattern:cats[el('preset').value].pattern}
+ for(const key in fields)entry[key]=el(key).value
+ el('entry').textContent=JSON.stringify(entry,null,2)
+ el('save').disabled=!id||cats.some(cat=>cat.id===id)
+ el('save').textContent=el('save').disabled?'Choose a unique name':'Download '+id+'.png'
+}
+function render(){
+ describe()
+ if(model){
+  model.renderer.dispose()
+  model.renderer.forceContextLoss()
+ }
+ try{
+  model=createMuseum([entry],[0])
+  const ctx=el('preview').getContext('2d')
+  ctx.clearRect(0,0,384,384)
+  ctx.drawImage(model.view(0,0,-.19,384),0,0)
+ }catch{
+  el('preview').replaceWith('Enable WebGL 2 to preview this model.')
+  el('save').hidden=true
+ }
+}
+el('preset').onchange=preset
+el('nickname').oninput=el('coat').oninput=describe
+el('save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=el('preview').toDataURL();a.download=entry.id+'.png';a.click()
+}
+preset()
+</script>
+</html>

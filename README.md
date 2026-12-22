@@ -1,22 +1,37 @@
 # Midnight Museum · The Lantern Watch 3D · 2–8 players including the ghost
 
-Already hosting an earlier version? Replace index.html, scenery.js and the maps and audio folders and refresh every device after Pages finishes deploying. All players must use this version.
+Yes, I know it’s AI slop. But it’s slop I made so my family can have fun when we all get together. If we’re crowded around the TV arguing over who gets to be Bluebell, it’s working.
 
-Upload index.html, scenery.js and the maps and audio folders together to the root of your GitHub repository. The game includes Three.js, PeerJS and QR generation in that single file. No npm, API keys or build step required.
+[Play Midnight Museum](https://lzinga.github.io/midnight-museum/) · [Open Cat Studio](https://lzinga.github.io/midnight-museum/tools/cat-studio.html)
 
-1. Create a public repository, for example midnight-museum.
-2. Select Add file → Upload files. Upload index.html, scenery.js and the maps and audio folders, then commit to main.
-3. Under Settings → Pages, choose Deploy from a branch, main, / (root), then Save.
-4. Once deployment finishes, open the HTTPS address shown in Pages. For example, https://YOURNAME.github.io/midnight-museum/
-5. Choose Host on TV. Scan the QR on each phone, or open Join a room and enter the six-character code. Tap Join lobby. Once two people have joined, start the hunt from the TV or first phone.
+## Family game night
+
+Choose Host on TV. Scan the QR on each phone, or open Join a room and enter the six-character code. Tap Join lobby. Pick a free cat on your phone. Once two people have joined, start the hunt from the TV or first phone.
+
+## Hosting and project files
+
+Publish the repository root with GitHub Pages under **Settings → Pages → Deploy from a branch → main → / (root)**. Keep the folders together when updating. Refresh the TV and phones after deployment. No build step, npm install or API key is required for the default game.
+
+For local testing, run `python3 -m http.server 8000` in this folder and visit [localhost:8000](http://localhost:8000/).
+
+| File or folder | What lives here |
+|---|---|
+| `index.html`, `style.css` | Game screens and responsive layouts |
+| `src/game.js` | Game loop, rooms, controllers, phone UI and sound |
+| `src/cats.js`, `src/models.js` | Cat roster, seat assignments and 3D models |
+| `src/scenery.js`, `maps/` | Moving scenery and illustrated maps |
+| `assets/`, `audio/` | Portraits, sprites, menu art, font, songs and effects |
+| `vendor/` | Bundled Three.js, PeerJS and QR code libraries |
+| `tools/`, `tests/`, `relay/` | Cat Studio, automated tests and optional relay |
+
 
 The scenery uses the shared hunt timer. The coaster follows a closed 3D spline, the wheels carry suspended cabins, and waves, spray and lights move across the illustrated terrain. The scenery layer uses Canvas 2D to project 3D coordinates with or without WebGL. Enabling reduced motion freezes the ride and weather animations. No extra network messages are sent.
 
 ## The cats
 
-Open Meet the cats to see each model. Use Previous and Next or the left and right arrows. Drag the cat to turn it. The gallery previews the roster. Keeper numbers determine which model you play.
+Open Meet the cats to see each model. Use Previous and Next or the left and right arrows. Drag the cat to turn it. In the phone lobby, tap a cat to claim it. The TV confirms your choice and marks it taken for everyone else. You keep your player number when you change cats. Controllers get an available cat automatically. One phone still becomes the ghost at random.
 
-| Keeper | Breed inspiration | Coat | Sweater |
+| Roster | Cat | Coat | Sweater |
 |---|---|---|---|
 | 1 | Bombay | Midnight black | Honey |
 | 2 | Siamese | Seal point | Cornflower |
@@ -25,7 +40,17 @@ Open Meet the cats to see each model. Use Previous and Next or the left and righ
 | 5 | Turkish Angora | Snow white | Lilac |
 | 6 | Japanese Bobtail | Calico | Tangerine |
 | 7 | Maine Coon | Brown tabby | Oatmeal |
-| 8 | Ragdoll | Blue point | Rose |
+| 8 | Bluebell · Fluffy Ragdoll | Blue lynx point | Rose |
+
+### Add a family cat
+
+1. Open [Cat Studio](https://lzinga.github.io/midnight-museum/tools/cat-studio.html) in a WebGL 2 browser. Choose a photo to use as a visual reference. The photo stays in that tab.
+2. Pick the closest cat model. Adjust the fur, points, eyes, sweater and player ring by hand. Give the cat a unique name and a short coat description.
+3. Download the rendered PNG and put it in `assets/cats/` with the suggested filename.
+4. Copy the generated entry into the `cats` array in [src/cats.js](src/cats.js). Separate entries with commas. Keep at least eight cats. Extra cats appear in the picker without adding more player seats.
+5. Commit the roster entry and PNG together. Check **Meet the cats** and the phone lobby after deployment.
+
+The starting model determines the ears, markings and fluff. To sculpt a new pattern, edit [src/models.js](src/models.js). The game only needs the rendered portrait and roster entry. Keep private reference photos out of the public repository.
 
 The TV shows the full map. Each keeper phone has a personal follow camera. WebGL 2 renders the characters over illustrated Washington scenery. A canvas layer draws the floor, flashlight beams, shadows, effects and HUD. Without WebGL 2 the game falls back to illustrated play and static portraits.
 
@@ -116,11 +141,11 @@ GitHub Pages can keep serving the game while a [Cloudflare Worker with Durable O
 
 1. Use a Cloudflare Workers Free account. In `relay/wrangler.toml`, verify that `GAME_ORIGIN` matches the Pages origin, without a trailing slash or repository path. This repository uses `https://lzinga.github.io`.
 2. With Node.js installed, run `npx wrangler@4 login` and then `npx wrangler@4 deploy --config relay/wrangler.toml` from the repository root.
-3. Copy the deployed Worker origin and change its scheme to `wss`. Set `const relayOrigin='wss://midnight-museum.YOUR-SUBDOMAIN.workers.dev'` in index.html using your actual address without a trailing slash. Commit that change to main and reload all devices after Pages deploys. QR codes and room codes work the same way.
+3. Copy the deployed Worker origin and change its scheme to `wss`. Set `const relayOrigin='wss://midnight-museum.YOUR-SUBDOMAIN.workers.dev'` in `src/game.js` using your actual address without a trailing slash. Commit that change to main and reload all devices after Pages deploys. QR codes and room codes work the same way.
 4. To switch back to PeerJS, clear the address and redeploy. A room uses one transport throughout a session.
 
 The Worker uses SQLite-backed Durable Objects with WebSocket hibernation. It forwards messages without saving game state. The free plan has daily limits including 100,000 Durable Object requests, with 20 incoming WebSocket messages counting as one request for billing. Monitor usage. A public relay has no account authentication and can exhaust the quota. Share codes privately and keep any Cloudflare API tokens out of the repository.
 
 ## Network checks
 
-Run `node --test tests/network.test.mjs` with Node.js 20 or newer. The tests exercise snapshot recovery, spectator hosting, keeper visibility, map connectivity and per-phone rate changes without contacting a server.
+Run `node --test tests/*.mjs` with Node.js 20 or newer. The tests exercise snapshot recovery, spectator hosting, keeper visibility, map connectivity and per-phone rate changes without contacting a server.
