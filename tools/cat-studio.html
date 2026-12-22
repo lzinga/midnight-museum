@@ -26,12 +26,12 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:14px;color:#bcf3e1}
 <label>Coat and sweater <input id=coat></label>
 <section id=palette></section>
 <button id=save>Download portrait</button>
-<p>Save the PNG in <code>assets/cats/</code>. Add the following entry to the <code>cats</code> array in <code>src/cats.js</code> with a comma between entries. Use a unique name and ID.</p>
+<p>Save the PNG in <code>assets/cats/</code>. Add the following entry to the <code>cats</code> array in <code>src/content/cats.js</code> with a comma between entries. Use a unique name and ID.</p>
 <pre id=entry></pre>
 <script src="../vendor/three.js"></script>
-<script src="../src/models.js"></script>
-<script src="../src/cats.js"></script>
-<script>
+<script type="module">
+import {cats} from '../src/content/cats.js'
+import {createMuseum} from '../src/view/models.js'
 const el=id=>document.getElementById(id)
 let url,model,entry
 el('photo').onchange=()=>{

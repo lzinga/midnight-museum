@@ -175,8 +175,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </section>
 <script src="vendor/network.js"></script>
 <script src="vendor/three.js"></script>
-<script src="src/models.js"></script>
-<script src="src/cats.js"></script>
-<script src="src/scenery.js"></script>
-<script src="src/game.js"></script>
+<script type="module">
+  import {createGame} from './src/main.js'
+  createGame()
+</script>
 </html>

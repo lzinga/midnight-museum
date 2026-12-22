@@ -12,14 +12,28 @@ Choose Host on TV. Scan the QR on each phone, or open Join a room and enter the 
 
 Publish the repository root with GitHub Pages under **Settings → Pages → Deploy from a branch → main → / (root)**. Keep the folders together when updating. Refresh the TV and phones after deployment. No build step, npm install or API key is required for the default game.
 
-For local testing, run `python3 -m http.server 8000` in this folder and visit [localhost:8000](http://localhost:8000/).
+### Windows development
+
+Install [Node.js 22 or newer](https://nodejs.org/). No package install is needed. Open the repository folder in Codex to work on it locally.
+
+- Double-click **Play.cmd** or run `npm start` and open [the local game](http://127.0.0.1:3714/). Keep the console open while testing. Press Ctrl+C to stop it.
+- Double-click **Test.cmd** or run `npm test` to run the automated tests.
+- For phone testing on a trusted Wi-Fi network, run `npm start -- --lan` and open the printed LAN address on the TV before creating a room. Allow access on private networks if Windows asks. Use the address for the Wi-Fi adapter so the QR code works on other devices. PeerJS signaling still needs internet access.
+- For the cat editor, visit [local Cat Studio](http://127.0.0.1:3714/tools/cat-studio.html).
+
+### Where to make changes
 
 | File or folder | What lives here |
 |---|---|
 | `index.html`, `style.css` | Game screens and responsive layouts |
-| `src/game.js` | Game loop, rooms, controllers, phone UI and sound |
-| `src/cats.js`, `src/models.js` | Cat roster, seat assignments and 3D models |
-| `src/scenery.js`, `maps/` | Moving scenery and illustrated maps |
+| `src/main.js` | Creates the session and connects the systems |
+| `src/core/` | Round lifecycle, host simulation, rules, movement and collision |
+| `src/controls/` | Keyboard, controllers, phone UI, prediction and vibration |
+| `src/net/` | Lobby, PeerJS connections, messages and optional relay |
+| `src/sound/` | Adaptive music, effects and ambience |
+| `src/view/` | Rendering, menus and gallery |
+| `src/content/cats.js`, `src/view/models.js` | Cat roster, seat assignments and 3D models |
+| `src/content/maps.js`, `src/view/scenery.js`, `maps/` | Moving scenery and illustrated maps |
 | `assets/`, `audio/` | Portraits, sprites, menu art, font, songs and effects |
 | `vendor/` | Bundled Three.js, PeerJS and QR code libraries |
 | `tools/`, `tests/`, `relay/` | Cat Studio, automated tests and optional relay |
@@ -41,16 +55,17 @@ Open Meet the cats to see each model. Use Previous and Next or the left and righ
 | 6 | Japanese Bobtail | Calico | Tangerine |
 | 7 | Maine Coon | Brown tabby | Oatmeal |
 | 8 | Bluebell · Fluffy Ragdoll | Blue lynx point | Rose |
+| 9 | Plum · Shorthair | Gray with green eyes | Plum |
 
 ### Add a family cat
 
 1. Open [Cat Studio](https://lzinga.github.io/midnight-museum/tools/cat-studio.html) in a WebGL 2 browser. Choose a photo to use as a visual reference. The photo stays in that tab.
 2. Pick the closest cat model. Adjust the fur, points, eyes, sweater and player ring by hand. Give the cat a unique name and a short coat description.
 3. Download the rendered PNG and put it in `assets/cats/` with the suggested filename.
-4. Copy the generated entry into the `cats` array in [src/cats.js](src/cats.js). Separate entries with commas. Keep at least eight cats. Extra cats appear in the picker without adding more player seats.
+4. Copy the generated entry into the `cats` array in [src/content/cats.js](src/content/cats.js). Separate entries with commas. Keep at least eight cats. Extra cats appear in the picker without adding more player seats.
 5. Commit the roster entry and PNG together. Check **Meet the cats** and the phone lobby after deployment.
 
-The starting model determines the ears, markings and fluff. To sculpt a new pattern, edit [src/models.js](src/models.js). The game only needs the rendered portrait and roster entry. Keep private reference photos out of the public repository.
+The starting model determines the ears, markings and fluff. To sculpt a new pattern, edit [src/view/models.js](src/view/models.js). The game only needs the rendered portrait and roster entry. Keep private reference photos out of the public repository.
 
 The TV shows the full map. Each keeper phone has a personal follow camera. WebGL 2 renders the characters over illustrated Washington scenery. A canvas layer draws the floor, flashlight beams, shadows, effects and HUD. Without WebGL 2 the game falls back to illustrated play and static portraits.
 
@@ -141,11 +156,11 @@ GitHub Pages can keep serving the game while a [Cloudflare Worker with Durable O
 
 1. Use a Cloudflare Workers Free account. In `relay/wrangler.toml`, verify that `GAME_ORIGIN` matches the Pages origin, without a trailing slash or repository path. This repository uses `https://lzinga.github.io`.
 2. With Node.js installed, run `npx wrangler@4 login` and then `npx wrangler@4 deploy --config relay/wrangler.toml` from the repository root.
-3. Copy the deployed Worker origin and change its scheme to `wss`. Set `const relayOrigin='wss://midnight-museum.YOUR-SUBDOMAIN.workers.dev'` in `src/game.js` using your actual address without a trailing slash. Commit that change to main and reload all devices after Pages deploys. QR codes and room codes work the same way.
+3. Copy the deployed Worker origin and change its scheme to `wss`. Set `const relayOrigin='wss://midnight-museum.YOUR-SUBDOMAIN.workers.dev'` in `src/net/relay.js` using your actual address without a trailing slash. Commit that change to main and reload all devices after Pages deploys. QR codes and room codes work the same way.
 4. To switch back to PeerJS, clear the address and redeploy. A room uses one transport throughout a session.
 
 The Worker uses SQLite-backed Durable Objects with WebSocket hibernation. It forwards messages without saving game state. The free plan has daily limits including 100,000 Durable Object requests, with 20 incoming WebSocket messages counting as one request for billing. Monitor usage. A public relay has no account authentication and can exhaust the quota. Share codes privately and keep any Cloudflare API tokens out of the repository.
 
 ## Network checks
 
-Run `node --test tests/*.mjs` with Node.js 20 or newer. The tests exercise snapshot recovery, spectator hosting, keeper visibility, map connectivity and per-phone rate changes without contacting a server.
+Run `node --test` with Node.js 22 or newer. The tests exercise snapshot recovery, spectator hosting, keeper visibility, map connectivity and per-phone rate changes without contacting a server.
