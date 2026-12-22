@@ -110,38 +110,37 @@ test('keeper deltas hide the ghost outside reveals and behind walls',()=>{
  s.mist=0
  assert.equal(update(),0)
 })
-test('manor seeds have nine connected rooms and clear tracks',()=>{
+test('Washington maps keep the same playable routes, goals and platforms across rounds',()=>{
  const r={T:Math.PI*2}
- runInNewContext(functions('const N=13,M=9','function ride(dt)')+
-  'this.layout=seed=>({seals:generate(seed),paths,rails,chambers,walls})',r)
- for(let seed=0;seed<100;seed++){
-  const {paths,seals,rails,chambers,walls}=r.layout(seed)
-  assert.equal(seals.length,5)
-  assert.equal(chambers.length,9)
+ runInNewContext(functions('const W=3120,H=2160','function ride(dt)')+
+  functions('function clear(a,b)','function tick(dt)')+
+  'this.layout=seed=>({seals:generate(seed),paths,rails,nodes,den})',r)
+ const unique=new Set()
+ for(let seed=0;seed<3;seed++){
+  const map=r.layout(seed),{paths,seals,rails,nodes,den}=map
+  assert.deepEqual(map,r.layout(seed+3))
+  unique.add(JSON.stringify(nodes))
+  assert.equal(new Set(seals.map(s=>s.i)).size,5)
+  assert.ok(seals.every(s=>s.i!==den&&s.i!==0))
   const seen=new Set([0])
-  for(const cell of seen)for(const edge of paths[cell])seen.add(edge.to)
-  assert.equal(seen.size,117)
-  assert.equal(rails.length,7)
+  function check(a,b){
+   const d=Math.hypot(a.x-b.x,a.y-b.y)
+   for(let t=0;t<=1;t+=6/d)assert.ok(r.clear(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t),'blocked path on '+seed)
+   assert.equal(r.ray(a,Math.atan2(b.y-a.y,b.x-a.x),d),d)
+  }
+  for(const cell of seen)for(const edge of paths[cell]){
+   seen.add(edge.to)
+   check(nodes[cell],nodes[edge.to])
+  }
+  assert.equal(seen.size,nodes.length)
+  for(let i=0;i<8;i++)assert.ok(r.clear(nodes[0].x+(i%4-1.5)*46,nodes[0].y+(Math.floor(i/4)-.5)*56))
+  assert.equal(rails.length,3)
   for(const {route} of rails){
    assert.equal(route.length,151)
-   const rooms=new Set(route.map(p=>chambers.findIndex(r=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h)))
-   assert.ok(rooms.size>1,'stationary platform on seed '+seed)
-   for(let j=1;j<route.length;j++){
-    const a=route[j-1],b=route[j]
-    assert.ok(walls.every(([x,y,w,h])=>Math.max(a.x,b.x)+51<=x||Math.min(a.x,b.x)-51>=x+w||
-     Math.max(a.y,b.y)+51<=y||Math.min(a.y,b.y)-51>=y+h),'blocked platform on seed '+seed)
-   }
-  }
-  for(let turn=0;turn<150;turn++){
-   const reserved=new Set()
-   for(const {route} of rails){
-    for(const stop of new Set([route[turn],route[turn+1]])){
-     assert.ok(!reserved.has(stop))
-     reserved.add(stop)
-    }
-   }
+   for(let j=1;j<route.length;j++)check(route[j-1],route[j])
   }
  }
+ assert.equal(unique.size,3)
 })
 test('warning strength increases without sharing the hidden ghost position',()=>{
  const r=room(),s=snapshot()
@@ -164,7 +163,7 @@ test('warning strength increases without sharing the hidden ghost position',()=>
 })
 test('a rider stays on a crossing platform as it turns',()=>{
  const r={T:Math.PI*2}
- runInNewContext(functions('const N=13,M=9','function platforms()')+
+ runInNewContext(functions('const W=3120,H=2160','function platforms()')+
   functions('function move(p,x,y,s)','// Ray intersection')+`
   generate(142)
   const car=rails[0],rider={...car.route[0],active:true}
@@ -233,10 +232,10 @@ test('controller players keep their seats while the only private screen becomes 
 })
 test('phase dash crosses walls, stops inside the manor and leaves no invalid landings',()=>{
  const r={T:Math.PI*2}
- runInNewContext(functions('const N=13,M=9','function ride(dt)')+
+ runInNewContext(functions('const W=3120,H=2160','function ride(dt)')+
   functions('function move(p,x,y,s)','// Ray intersection')+
-  'this.make=seed=>generate(seed);this.setWalls=a=>walls=a',r)
- r.setWalls([[200,50,38,278]])
+  'this.make=seed=>generate(seed);this.block=()=>{ground.fill(1);for(let i=0;i<ground.length;i++)if(i%cols>=25&&i%cols<30)ground[i]=0}',r)
+ r.block()
  const p={x:152,y:165,a:0,d:0}
  assert.equal(r.move(p,1,0,55),0)
  assert.ok(r.phaseDash(p))
@@ -321,7 +320,7 @@ test('music follows the closest active keeper, eases away and responds to nearby
  assert.equal(r.threat(s),0)
 })
 test('tempo is bounded and music ducks under scare hits without changing phone playback',()=>{
- const r={song:{playbackRate:1},filter:{frequency:{setTargetAtTime(){}}},musicBus:{gain:{setTargetAtTime:x=>r.gain=x}},
+ const r={blend:rate=>r.song.playbackRate=rate,song:{playbackRate:1},filter:{frequency:{setTargetAtTime(){}}},musicBus:{gain:{setTargetAtTime:x=>r.gain=x}},
   ac:{currentTime:5},pressure:0,duckUntil:0,game:snapshot(),sound:{music:true},document:{hidden:false},screenMode:'room',phone:false,threat:()=>1}
  runInNewContext(functions('function score(){','// Separate clips'),r)
  for(let i=0;i<40;i++)r.score()
@@ -406,4 +405,37 @@ test('only local cats trigger TV breathing and the clock counts down once a seco
  assert.deepEqual(events,['foley/breath','foley/bell','foley/tock','foley/tick','foley/bell'])
  env.sound.effects=false;env.catBreath(9,100,true)
  assert.equal(events.length,5)
+})
+test('music waits for the next stream and resumes a muted crossfade without stacking tracks',()=>{
+ const r={phone:false,selectedMap:0,screenMode:'room',sound:{music:true},document:{hidden:false},
+  ac:{currentTime:0},Audio:class{
+   paused=true;readyState=3;duration=130;playbackRate=1
+   async play(){this.paused=false}
+   pause(){this.paused=true}
+  }}
+ runInNewContext(functions('const songs=', 'function score(){')+`
+  for(let i=0;i<2;i++)decks.push({audio:new Audio(),gain:{gain:{value:1,setTargetAtTime(n){this.value=n}}}})
+  song=decks[0].audio
+  this.decks=decks
+ `,r)
+ r.startTrack()
+ const [out,next]=r.decks
+ assert.equal(out.audio.src,'audio/ghouls.mp3')
+ out.audio.currentTime=127
+ next.audio.readyState=1
+ const step=()=>{r.ac.currentTime+=.1;r.blend(1.1)}
+ step();step()
+ assert.equal(out.gain.gain.value,1)
+ assert.equal(next.gain.gain.value,0)
+ next.audio.readyState=3
+ for(let i=0;i<18;i++)step()
+ assert.ok(Math.abs(out.gain.gain.value**2+next.gain.gain.value**2-1)<1e-6)
+ assert.equal(out.audio.playbackRate,next.audio.playbackRate)
+ r.sound.music=false;r.startTrack()
+ assert.ok(r.decks.every(d=>d.audio.paused))
+ r.sound.music=true;r.startTrack()
+ assert.ok(r.decks.every(d=>!d.audio.paused))
+ for(let i=0;i<20;i++)step()
+ assert.ok(out.audio.paused&&!next.audio.paused)
+ assert.equal(next.gain.gain.value,1)
 })

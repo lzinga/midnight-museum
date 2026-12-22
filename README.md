@@ -25,7 +25,7 @@ Open Meet the cats to see each model. Use Previous and Next or the left and righ
 | 7 | Maine Coon | Brown tabby | Oatmeal |
 | 8 | Ragdoll | Blue point | Rose |
 
-The TV shows the full manor. Each keeper phone has a personal follow camera. WebGL 2 renders the models, walls, lighting fixtures and furniture. A canvas layer draws the floor, flashlight beams, shadows, effects and HUD. Without WebGL 2 the game falls back to illustrated play and static portraits.
+The TV shows the full map. Each keeper phone has a personal follow camera. WebGL 2 renders the characters over illustrated Washington scenery. A canvas layer draws the floor, flashlight beams, shadows, effects and HUD. Without WebGL 2 the game falls back to illustrated play and static portraits.
 
 ## TV lobby
 
@@ -43,15 +43,15 @@ During the hunt each keeper phone follows its own cat. The left stick moves, the
 
 When the ghost approaches, your cat shivers and a question mark turns into an exclamation point. The warning gives distance clues even through a wall, without indicating direction. Supported keeper phones vibrate in five steps, with longer and more frequent pulses at close range. Tap **Buzz off** to silence them. The choice is saved in this browser. A browser may require a tap first or suppress vibration. iPhones and other devices without the Vibration API still show the visual warnings. Reduced motion keeps the symbol and removes the shiver.
 
-## Navigating the labyrinth
+## Washington maps
 
-Each round generates a connected nine-room manor on a 13 by 9 grid. Doorways, furniture, floor treatments and platform paths vary. Five pendant seals are distributed across the house. Walls and furniture block movement and flashlight beams.
+Use the Map button on the home screen or in the TV lobby to cycle through three illustrated Washington locations. Wild Waves in Federal Way winds past a wooden coaster, slides and a Ferris wheel. Seattle Waterfront follows piers and market stalls along Elliott Bay. Rainier After Dark crosses forest bridges below Mount Rainier. These are stylized interpretations with fixed paths, five seal locations and three shuttle routes each. A new round ID resets exploration without changing the layout.
 
-The TV starts with a full-house view. Select Follow to track the keepers, then House to return. M and the left bumper also switch views. The ghost has an independent camera. Only the ghost sees its own marker on the minimap. On the floor the ghost fades in at the edge of a beam and briefly appears when using Boo. A successful Boo makes nearby cats jump and shiver.
+The TV starts with a full-map view. Select Follow to track the keepers, then Map to return. M and the left bumper also switch views. The ghost has an independent camera. Only the ghost sees its own marker on the minimap. On the floor the ghost fades in at the edge of a beam and briefly appears when using Boo. A successful Boo makes nearby cats jump and shiver.
 
 Fog of war clears around you and anywhere your flashlight reaches. Explored floor stays dimly visible until the round ends. The TV combines the keepers’ sight, while each phone remembers its own explored area. The ghost has an unobstructed view. The wide beam covers more floor and Focus reaches farther. A direct hit makes the ghost recoil and shield its eyes.
 
-Seven brass platforms take turns through doorways and travel between rooms. The chevrons point toward the next stop. Step aboard to ride and walk off to dismount. Occasionally the lamps and window light brighten, briefly revealing a translucent ghost. Keeper phones receive its position only during reveals within sight and range. Only direct flashlight contact builds capture. Reduced motion suppresses the brightness pulses while retaining the gameplay cue.
+Three brass platforms shuttle along marked routes. The chevrons point toward the next stop. Step aboard to ride and walk off to dismount. Occasionally the lamps and sky brighten, briefly revealing a translucent ghost. Keeper phones receive its position only during reveals within sight and range. Only direct flashlight contact builds capture. Reduced motion suppresses the brightness pulses while retaining the gameplay cue.
 
 ## The seal hunt
 
@@ -66,14 +66,14 @@ Five rings contain pendant seals. Stand inside the dotted ring to fill the progr
 
 One ghost faces one to seven keepers. Keep the host tab visible and both screens awake. Use landscape on the phone.
 - In Practice use WASD, aim with the mouse or arrow keys and focus with Space. On gamepads press A to join, use both sticks and RT to focus. P pauses and Esc returns to the lobby.
-- Ghost uses touch or left stick and A/B. Dash crosses walls in the direction you face and lands on clear ground inside the manor. Boo stuns nearby keepers. Survive three minutes. Keepers win with four cumulative seconds of exposure, faster with overlapping or focused beams.
+- Ghost uses touch or left stick and A/B. Dash crosses walls in the direction you face and lands on clear ground on the map. Boo stuns nearby keepers. Survive three minutes. Keepers win with four cumulative seconds of exposure, faster with overlapping or focused beams.
 - For solo play select Practice. To close a room return to the lobby and choose Back.
 
 ## Sound
 
-Tap or click a button or press a key to enable browser audio. Music and Effects can be switched independently from the home screen or the TV pause screen. Each browser remembers its settings. The TV plays the music during multiplayer. *Sparkly Spook Manor* and *Sparkly Spooky Mansion* alternate by hunt. The current track loops, slowing to 96% when the ghost is far away and rising to 120% as it approaches the nearest active keeper. A nearby dash or Boo briefly raises the intensity. The music softens under scare sounds. Browsers with pitch preservation keep the original key.
+Tap or click a button or press a key to enable browser audio. Music and Effects can be switched independently from the home screen or the TV pause screen. Each browser remembers its settings. The TV plays the music during multiplayer. Wild Waves opens with *Glowing Ghouls*, Seattle with *Sparkly Spooky Mansion* and Rainier with *Sparkly Spook Manor*. Tracks rotate on rematches and near the end of a song, with a 3.5-second equal-power crossfade. Both songs follow the same threat level, slowing to 96% when the ghost is far away and rising to 120% as it approaches the nearest active keeper. A nearby dash or Boo briefly raises the intensity. The music softens under scare sounds. Browsers with pitch preservation keep the original key.
 
-The ghost phone and TV play a low orchestral accent for Boo. A successful scare adds one of two recorded orchestral stingers and a real meow on the TV and on each affected keeper’s phone. A missed Boo gives no sound cue to keeper phones. Tap the screen after a reload to resume audio if needed.
+The ghost phone and TV play a low orchestral accent for Boo. A successful scare adds a ghost wail, one of two recorded orchestral stingers and a real meow on the TV and on each affected keeper’s phone. A missed Boo gives no sound cue to keeper phones. Tap the screen after a reload to resume audio if needed.
 
 Rain loops quietly on the TV during a hosted lobby and hunt, and in solo practice. Each light flash triggers one of five recorded thunder clips. Effects controls both rain and thunder independently of Music. On phones with browser vibration support, Buzz controls a short double pulse on each flash and the keeper proximity warnings. Vibration support depends on the browser, OS and device settings.
 
@@ -88,7 +88,8 @@ The grandfather clock chimes at two minutes, one minute, thirty seconds and midn
 - [Additional recorded effects and CC0 sources](audio/foley/README.md)
 
 - Weather audio supplied by the project owner includes Dragon Studio’s Gentle Rain 07 (437321) and Dry Thunder (364468), Universfield’s Thunder Strike (124463) and Loud Thunder (192165), and Freesound Community’s Big Thunder Clap (99753) and Thunder Big (30291). These were trimmed, filtered and levelled for the game.
-- *Sparkly Spook Manor* and *Sparkly Spooky Mansion* were supplied by the project owner and converted to MP3 for browser playback.
+- The owner supplied Dragon Studio’s ghost horror recording (382709) for successful scares.
+- *Glowing Ghouls*, *Sparkly Spook Manor* and *Sparkly Spooky Mansion* were supplied by the project owner and converted to MP3 for browser playback.
 - [Meow.ogg](https://commons.wikimedia.org/wiki/File:Meow.ogg) by Dan Crosby features his cat Silas. The recording was normalized, faded at the tail and transcoded to MP3. This edited cat recording is available under the same [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 - The stingers layer live horn, tuba, tenor trombone, violin, timpani, cymbal and gong recordings from [Versilian Studios Chamber Orchestra 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), released under [CC0](https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE). The samples were trimmed, retuned, mixed and given short echoes.
 
